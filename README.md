@@ -1,37 +1,36 @@
 # Saheilaidum
 
-A private room for two. No feed, no ads — a shared streak, a daily question, and a thread that stays on your devices.
+A private room for two. Profiles, a shared streak, a daily question, chat, and notes — stored on device.
 
-## Use it
+## Features
 
-1. Open the site on both phones.
-2. Enter the name they know you by.
-3. One person creates a room; the other joins with the six-character code.
-4. Check in, answer the daily question, chat, pin notes.
+- **Profile** — name you share with one person
+- **Pair code** — create a room or join with a six-character code
+- **Home** — streak, daily check-in, daily prompt
+- **Chat** — simple thread on your device
+- **Notes** — pinned notes for the room
 
-## Add to Home Screen
+No accounts, no ads, no backend required for the local experience.
 
-This is a web app, not a Play Store listing.
+## Stack
 
-- **iPhone:** open in Safari → Share → Add to Home Screen
-- **Android:** open in Chrome → menu → Install app
+- React 19
+- TypeScript
+- Vite 8
 
-The in-chat preview cannot pin the icon. Use the published site in Safari or Chrome.
-
-## Develop
+## Scripts
 
 ```bash
 npm install
 npm run dev
-```
-
-```bash
 npm run build
 npm run preview
 ```
 
-Requires Node 22+. Pairing uses WebRTC with a memory/BroadcastChannel fallback in preview.
+## Design
 
-## Privacy
+Warm ink palette, Fraunces + Figtree, mobile-first column layout. Data persists in `localStorage` under `saheilaidum.v1`.
 
-Profiles, messages, notes, and streaks live in the browser on each device. There is no public feed and no ad SDK.
+## Branch note
+
+This `clean-spa` branch is a purified standalone SPA. The `main` branch may still contain the fuller Grok App Builder stack (P2P, auth scaffolding).
