@@ -1,6 +1,11 @@
 import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  CircleHelp,
+  Smartphone,
+  UserRound,
   BookOpen,
   Check,
   Copy,
@@ -138,12 +143,10 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
 
   if (hidden) return null;
 
-  return (
+  const guide = (
     <section className={cn("rounded-3xl border border-line bg-surface", compact ? "p-4" : "p-5")}>
-      <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Home screen</p>
-      <h2 className={cn("font-display text-fg", compact ? "mt-2 text-xl" : "mt-3 text-2xl")}>
-        Keep it on the phone
-      </h2>
+      {compact && <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Home screen</p>}
+      {compact && <h2 className="mt-2 font-display text-xl text-fg">Keep it on the phone</h2>}
       {embedded ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">
           This chat preview cannot pin the app. Publish it, open the site in Safari or Chrome on the
@@ -184,6 +187,13 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
       </div>
     </section>
   );
+  if (compact) return guide;
+  return (
+    <details>
+      <summary><Smartphone size={18}/>Add to Home Screen<ChevronDown size={16}/></summary>
+      {guide}
+    </details>
+  );
 }
 
 function Landing() {
@@ -197,53 +207,66 @@ function Landing() {
   }
 
   return (
-    <Shell>
-      <header className="pt-6">
-        <p className="text-xs font-medium tracking-[0.22em] text-muted uppercase">Private, for two</p>
-        <h1 className="mt-4 font-display text-4xl text-fg sm:text-5xl">Saheilaidum</h1>
-        <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-muted">
-          A quiet room you share with one person. No feed. No ads. A streak, a daily question, and a
-          thread that stays on your devices.
-        </p>
-      </header>
-      <div className="mt-auto space-y-6 pb-2">
-        <div className="rounded-3xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-muted">How it works</p>
-          <ol className="mt-3 space-y-3 text-sm text-fg">
-            <li className="flex gap-3">
-              <span className="w-6 shrink-0 tabular-nums text-muted">01</span>
-              Write the name they know you by.
-            </li>
-            <li className="flex gap-3">
-              <span className="w-6 shrink-0 tabular-nums text-muted">02</span>
-              Create a room, or join with their code.
-            </li>
-            <li className="flex gap-3">
-              <span className="w-6 shrink-0 tabular-nums text-muted">03</span>
-              Open it on two phones — you meet in the middle.
-            </li>
-          </ol>
-        </div>
-        <form onSubmit={onSubmit} className="space-y-3">
-          <label className="block text-xs font-medium text-muted" htmlFor="name">
-            Your name
-          </label>
-          <input
-            id="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={32}
-            autoComplete="nickname"
-            placeholder="What they call you"
-            className="h-12 w-full rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-          />
-          <Button type="submit" disabled={!name.trim()}>
-            Continue
-          </Button>
-        </form>
-        <InstallHome />
+    <main className="dusk">
+      <div className="arrival">
+        <header>
+          <div className="duet" aria-hidden="true"><i /><i /></div>
+          <p className="eyebrow">Private, for two</p>
+          <h1>Saheilaidum</h1>
+          <p className="intro">A quiet room for the two of you. Share a daily question, keep your streak going, and pick up where you left off.</p>
+          <svg viewBox="0 0 520 298" aria-hidden="true" className="lake">
+            <defs>
+              <radialGradient id="halo"><stop stopColor="#ffd8ac" stopOpacity=".55"/><stop offset=".52" stopColor="#ba9bcb" stopOpacity=".21"/><stop offset="1" stopColor="#739ab0" stopOpacity="0"/></radialGradient>
+              <linearGradient id="water" x2="0" y2="1"><stop stopColor="#527378"/><stop offset="1" stopColor="#102425"/></linearGradient>
+            </defs>
+            <ellipse cx="300" cy="114" rx="266" ry="170" fill="url(#halo)"/>
+            {Array.from({length:54},(_,i)=><circle key={i} cx={(i*137)%519} cy={(i*i*17)%113} r={i%6===0?1.4:.7} fill="#fff4dc" opacity=".7"/>)}
+            <circle cx="300" cy="99" r="39" fill="#ffebc8"/>
+            <path fill="#726e83" d="M0 110L84 84 143 115 188 101 265 139 340 121 402 83 447 95 520 55V185H0Z"/>
+            <path fill="#35545d" d="M0 64L49 92 88 98 142 136 190 128 278 160 348 135 400 138 520 83V190H0Z"/>
+            <path fill="#203e43" d="M0 105Q91 113 173 157L252 180 340 163 430 128 520 120V200H0Z"/>
+            <path fill="url(#water)" d="M0 180H520V298H0Z"/>
+            {Array.from({length:35},(_,i)=><path key={i} stroke="#ffe2be" opacity={.72-i*.018} d={`M${278+Math.sin(i*4)*i*.85} ${181+i*3.3}h${44-i+10*Math.cos(i*2)}`}/>)}
+            <path fill="#102c2d" d="M0 140L165 183 240 192 0 209ZM520 130L408 168 352 187 520 194Z"/>
+            <g fill="#091e20">
+              {Array.from({length:64},(_,i)=>{
+                const j=i%32;
+                const x=i<32?j*6:520-j*5;
+                const h=(1-j/34)*(35+(i*37)%83);
+                return <path key={i} transform={`translate(${x} ${174+j*.58}) scale(${h/100})`} d="M0 -100L-13 -56H-8L-20 -28H-12L-25 0H25L12 -28H20L8 -56H13Z"/>;
+              })}
+              <path d="M0 164L135 180 216 201 128 215 0 258ZM520 175L425 190 368 215 520 239Z"/>
+              <path d="M139 166L163 148 188 166V190H139Z"/>
+            </g>
+            <path d="M136 167L163 147 191 167" stroke="#9b9998" fill="none" strokeWidth="2"/>
+            <path fill="#ffcb85" d="M149 169h9v11h-9zM168 169h9v11h-9z"/>
+            <path stroke="#eab37c" opacity=".68" d="M149 214h23m-15 4h19m-28 5h17m-7 6h11m-18 6h8"/>
+          </svg>
+        </header>
+        <section className="entry">
+          <h2>Let’s get started</h2>
+          <p className="hint">Choose the name they know you by.</p>
+          <form onSubmit={onSubmit}>
+            <label htmlFor="name">Your name</label>
+            <div className="nickname">
+              <UserRound size={18} aria-hidden="true" />
+              <input id="name" value={name} onChange={(e) => setName(e.target.value)}
+                maxLength={32} autoComplete="nickname" placeholder="Name or nickname" />
+            </div>
+            <button type="submit" disabled={!name.trim()}>Continue <ArrowRight size={18} aria-hidden="true" /></button>
+          </form>
+          <details>
+            <summary><CircleHelp size={18}/>How it works<ChevronDown size={16}/></summary>
+            <ol className="steps">
+              <li>Enter your name and tap Continue.</li>
+              <li>Create a room and share its six-character code, or join with the code you received.</li>
+              <li>Open the room on both phones to start chatting.</li>
+            </ol>
+          </details>
+          <InstallHome />
+        </section>
       </div>
-    </Shell>
+    </main>
   );
 }
 
