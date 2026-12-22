@@ -86,3 +86,61 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Welcome screen only */
+.dusk {
+  --color-fg:#f7f6ed; --color-muted:#b7c9c4; --color-accent:#d3c3ff;
+  --color-accent-fg:#201832; --color-surface:#152829;
+  display:grid; place-items:center; min-height:100dvh; padding:48px 5%;
+  color:var(--color-fg);
+  background:radial-gradient(ellipse at 28% 40%,#193934,transparent 57%),#081615;
+}
+.arrival {display:grid;grid-template-columns:1.17fr 1fr;width:min(100%,1020px);border:1px solid #ffffff20;border-radius:32px;overflow:hidden;box-shadow:0 32px 90px #0005;background:#112221}
+.arrival header {position:relative;isolation:isolate;padding:54px 9% 300px;background:linear-gradient(155deg,#21453f,#132934 62%,#34334b)}
+.duet {display:flex;margin-bottom:28px}
+.duet i {width:30px;height:30px;border:2px solid #bce6d1;border-radius:50%}
+.duet i+i {margin-left:-11px;border-color:#d6c4ff}
+.eyebrow {color:#bce6d1;letter-spacing:.23em;text-transform:uppercase;font-size:11px;font-weight:600}
+.arrival h1 {font-size:clamp(44px,5vw,74px);margin:9px 0 14px;letter-spacing:-.05em}
+.intro,.hint {color:#c1d1cc;line-height:1.6;font-size:16px}
+.intro {max-width:37ch}
+.lake {position:absolute;bottom:0;left:0;width:100%;z-index:-1;mask-image:linear-gradient(transparent,#000 22%)}
+.entry {align-self:center;padding:48px 10%}
+.entry>h2 {font-size:clamp(30px,3vw,39px)}
+.hint {margin-top:10px}
+.entry form {margin:32px 0}
+.entry label {display:block;font-size:14px;font-weight:600;margin-bottom:9px}
+.nickname,.entry summary,.entry form button {display:flex;align-items:center;gap:12px}
+.nickname {border:1px solid #ffffff38;border-radius:14px;background:#091918;padding:0 16px;color:#aac2bb}
+.nickname:focus-within,.entry :is(summary,button):focus-visible {outline:2px solid #c9baff;outline-offset:3px}
+.nickname input {height:54px;min-width:0;flex:1;color:white;font-size:16px;outline:none;background:transparent}
+.nickname input::placeholder {color:#9eb4ae}
+.entry form button {margin-top:16px;justify-content:center;width:100%;height:54px;border-radius:14px;background:linear-gradient(110deg,#dfd3ff,#baa4fb);color:#211835;font-weight:650;box-shadow:0 8px 25px #aa85ff22}
+.entry form button:disabled {background:#a99fc3;box-shadow:none}
+.entry form button:enabled:hover {filter:brightness(1.1)}
+.entry details {border-top:1px solid #ffffff21}
+.entry summary {cursor:pointer;font-size:15px;min-height:56px;list-style:none}
+.entry summary::-webkit-details-marker {display:none}
+.entry summary svg {color:#bce6d1;flex-shrink:0}
+.entry summary svg:last-child {margin-left:auto}
+.entry details[open] summary svg:last-child {transform:rotate(180deg)}
+.steps {list-style:decimal;padding:0 0 20px 22px;color:#c4d6d0;font-size:14px}
+.steps li+li {margin-top:9px}
+.entry details section {padding:0 0 20px;border:0;background:transparent}
+@media(max-width:800px){
+  .dusk {padding:20px 4%}
+  .arrival {display:block;max-width:490px;border-radius:24px}
+  .arrival header {padding:28px 7% min(48vw,235px)}
+  .duet {float:right;margin:0}
+  .duet i {width:23px;height:23px}
+  .arrival h1 {font-size:clamp(36px,11vw,54px)}
+  .intro,.hint {font-size:14px}
+  .lake {mask-image:linear-gradient(transparent 18%,#000 35%)}
+  .entry {padding:26px 7% 16px}
+  .entry form {margin:20px 0}
+  .hint {margin-top:5px}
+}
+@media(max-width:520px){
+  .dusk {display:block;padding:0;background:#112221}
+  .arrival {max-width:none;border:0;border-radius:0;box-shadow:none}
+}
