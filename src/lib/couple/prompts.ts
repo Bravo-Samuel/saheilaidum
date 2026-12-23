@@ -355,7 +355,7 @@ export function questionPoolForProfiles(profiles: PromptProfile[]): string[] {
   }
 
   const distances = [...new Set(settings.map((item) => item.distance).filter((distance) => distance !== "both"))];
-  if (distances.length === 1 && distances[0] !== "both") {
+  if (distances.length === 1) {
     pool.push(...DISTANCE_PROMPTS[distances[0] as Exclude<RelationshipDistance, "both">]);
   }
 
