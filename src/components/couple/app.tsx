@@ -217,9 +217,9 @@ function Landing() {
       <div className="arrival">
         <header>
           <div className="duet" aria-hidden="true"><i /><i /></div>
-          <p className="eyebrow">Private, for two</p>
+          <p className="eyebrow">💞 Private, for two</p>
           <h1>Saheilaidum</h1>
-          <p className="intro">A quiet room for the two of you. Share a daily question, keep your streak going, and pick up where you left off.</p>
+          <p className="intro">A little world for two hearts. Share daily moments, keep your streak glowing, and save the memories that feel like yours. ✨</p>
           <svg viewBox="0 0 520 298" aria-hidden="true" className="lake">
             <defs>
               <radialGradient id="halo"><stop stopColor="#ffd8ac" stopOpacity=".55"/><stop offset=".52" stopColor="#ba9bcb" stopOpacity=".21"/><stop offset="1" stopColor="#739ab0" stopOpacity="0"/></radialGradient>
@@ -250,8 +250,8 @@ function Landing() {
           </svg>
         </header>
         <section className="entry">
-          <h2>Let’s get started</h2>
-          <p className="hint">Choose the name they know you by.</p>
+          <h2>Let’s get started 💗</h2>
+          <p className="hint">Choose the name they know you by. 🌷</p>
           <form onSubmit={onSubmit}>
             <label htmlFor="name">Your name</label>
             <div className="nickname">
@@ -259,10 +259,10 @@ function Landing() {
               <input id="name" value={name} onChange={(e) => setName(e.target.value)}
                 maxLength={32} autoComplete="nickname" placeholder="Name or nickname" />
             </div>
-            <button type="submit" disabled={!name.trim()}>Continue <ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="submit" disabled={!name.trim()}>Continue 💌 <ArrowRight size={18} aria-hidden="true" /></button>
           </form>
           <details>
-            <summary><CircleHelp size={18}/>How it works<ChevronDown size={16}/></summary>
+            <summary><CircleHelp size={18}/>How it works ✨<ChevronDown size={16}/></summary>
             <ol className="steps">
               <li>Enter your name and tap Continue.</li>
               <li>Create a room and share its six-character code, or join with the code you received.</li>
@@ -292,13 +292,13 @@ function PairGate({ profile }: { profile: Profile }) {
         <ArrowLeft className="size-4" />
         {profile.name}
       </button>
-      <h1 className="mt-10 font-display text-3xl">Meet them here</h1>
+      <h1 className="mt-10 font-display text-3xl">Meet them here 💞</h1>
       <p className="mt-3 max-w-[36ch] text-sm text-muted">
-        One of you creates the room. The other types the six-character code. Same wifi is not required.
+        One of you creates your little room. The other joins with the six-character code. You do not need the same Wi-Fi. 🫶
       </p>
       <div className="mt-auto space-y-3 pb-2">
         <Button type="button" onClick={() => startPair()}>
-          Create a room
+          Create a room 💞
         </Button>
         <div className="rounded-3xl border border-line bg-surface p-4">
           <label className="text-xs font-medium text-muted" htmlFor="code">
@@ -320,7 +320,7 @@ function PairGate({ profile }: { profile: Profile }) {
               disabled={code.trim().length < 4}
               onClick={() => joinPair(code)}
             >
-              Join
+              Join 💗
             </Button>
           </div>
         </div>
@@ -379,15 +379,15 @@ function Room({
       <header className="midnight-room-header flex items-start justify-between gap-3">
         <div className="relative z-10 min-w-0">
           <div className="midnight-brand flex items-center gap-2">
-            <Flame className="size-5 text-gold" strokeWidth={1.8} />
-            <p className="text-[0.68rem] font-semibold tracking-[0.24em] text-fg/85 uppercase">Saheilaidum</p>
+            <Heart className="size-5 text-gold" strokeWidth={1.8} />
+            <p className="text-[0.68rem] font-semibold tracking-[0.24em] text-fg/85 uppercase">Saheilaidum ✦</p>
           </div>
           <h1 className="mt-5 font-display text-5xl leading-none text-fg sm:text-6xl">
             {partner ? `${profile.mark} · ${partner.mark}` : profile.name}
           </h1>
           <p className="mt-4 flex items-center gap-2 text-sm text-fg/80">
             <span className={cn("midnight-status-dot", together ? "is-connected" : "")} />
-            {together ? (connected ? "Together" : "Finding each other") : "Waiting for them"}
+            {together ? (connected ? "Together 💞" : "Finding each other ✨") : "Waiting for them 🌙"}
           </p>
         </div>
         <button type="button" onClick={leavePair} className="midnight-outline-button relative z-10">
@@ -479,9 +479,9 @@ function HomeTab({
         <div className="flex items-center justify-between gap-3">
           <p className="midnight-card-label flex items-center gap-2">
             <Users className="size-4" />
-            Room code
+            Our room code 💌
           </p>
-          <span className="text-xs text-fg/55">{together ? "Your shared room" : "Invite your person"}</span>
+          <span className="text-xs text-fg/55">{together ? "Your shared room 💞" : "Invite your person 💌"}</span>
         </div>
         <div className="midnight-code-row mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
           <p className="min-w-0 font-display text-4xl tracking-[0.22em] text-gold sm:text-5xl">{code}</p>
@@ -504,20 +504,20 @@ function HomeTab({
           <p className="mt-1 max-w-[13ch] text-xs leading-relaxed text-fg/65">days you both arrived</p>
         </div>
         <div className="midnight-card midnight-stat-card rounded-3xl p-4 sm:p-5">
-          <p className="midnight-card-label flex items-center gap-2"><CalendarDays className="size-4" /> Today</p>
+          <p className="midnight-card-label flex items-center gap-2"><CalendarDays className="size-4" /> Today ✨</p>
           <p className="mt-5 font-display text-2xl text-fg">
             {mine && theirs ? "Both here" : mine ? "You are in" : "Not yet"}
           </p>
           <button type="button" disabled={mine} onClick={checkIn} className="midnight-checkin-button mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">
             <MapPin className="size-4" />
-            {mine ? "Checked in" : "I am here"}
+            {mine ? "Checked in 💚" : "I am here 💗"}
           </button>
         </div>
       </section>
 
       <section className="midnight-card midnight-question-card rounded-3xl p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <p className="midnight-card-label">Today's question</p>
+          <p className="midnight-card-label">Today's question 💭</p>
           <span className="midnight-question-mark">?</span>
         </div>
         <p className="mt-4 font-display text-3xl leading-[1.12] text-fg sm:text-4xl">
@@ -530,10 +530,10 @@ function HomeTab({
           </div>
         ) : (
           <form onSubmit={submitAnswer} className="mt-5 space-y-3">
-            <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={3} placeholder="A few words is enough" className="midnight-answer-input w-full resize-none rounded-2xl px-4 py-4 text-sm text-fg placeholder:text-fg/45 outline-none focus-visible:ring-2 focus-visible:ring-lavender/50" />
+            <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={3} placeholder="A few words is enough 💗" className="midnight-answer-input w-full resize-none rounded-2xl px-4 py-4 text-sm text-fg placeholder:text-fg/45 outline-none focus-visible:ring-2 focus-visible:ring-lavender/50" />
             <Button type="submit" size="lg" className="midnight-save-button w-full" disabled={!answer.trim()}>
               <Check className="size-5" />
-              Save answer
+              Save answer 💌
             </Button>
           </form>
         )}
@@ -547,7 +547,7 @@ function HomeTab({
 
       <details className="midnight-accordion">
         <summary>
-          <span className="flex items-center gap-3"><CalendarDays className="size-5 text-gold" /> Past questions &amp; answers</span>
+          <span className="flex items-center gap-3"><CalendarDays className="size-5 text-gold" /> Past questions &amp; answers 🌙</span>
           <ChevronDown className="midnight-chevron size-5" />
         </summary>
         <div className="midnight-accordion-content">
@@ -575,7 +575,7 @@ function HomeTab({
 
       <details className="midnight-accordion">
         <summary>
-          <span className="flex items-center gap-3"><Users className="size-5 text-gold" /> Room members</span>
+          <span className="flex items-center gap-3"><Users className="size-5 text-gold" /> Room members 🫶</span>
           <ChevronDown className="midnight-chevron size-5" />
         </summary>
         <div className="midnight-accordion-content space-y-3">
