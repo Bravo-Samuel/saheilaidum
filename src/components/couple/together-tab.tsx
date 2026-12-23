@@ -264,7 +264,7 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
         <p className="mt-3 font-display text-2xl leading-snug text-fg">{challenge}</p>
         <div className="mt-4 flex items-center justify-between gap-3">
           <div className="text-xs text-fg/55">
-            <p>{completed.length}/2 arrived</p>
+            <p>{completed.length}/2 completed</p>
             <p className="mt-1">{profile.name}: {completed.includes(profile.id) ? "Done" : "Not yet"}{partner ? ` · ${partner.name}: ${completed.includes(partner.id) ? "Done" : "Not yet"}` : ""}</p>
           </div>
           <Button type="button" size="md" className="midnight-save-button" onClick={markChallengeDone} disabled={completed.includes(profile.id)}>
