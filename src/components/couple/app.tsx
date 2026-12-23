@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  KeyRound,
+  Plus,
   ArrowRight,
   ChevronDown,
   CircleHelp,
@@ -145,14 +147,16 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
 
   const guide = (
     <section className={cn("rounded-3xl border border-line bg-surface", compact ? "p-4" : "p-5")}>
-      {compact && <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Home screen</p>}
-      {compact && <h2 className="mt-2 font-display text-xl text-fg">Keep it on the phone</h2>}
+      {compact && <div className="pair-phone">
+        <Smartphone size={39} strokeWidth={1.5}/>
+        <div><h2>Keep it on your phone</h2><p>Add Saheilaidum to your home screen.</p></div>
+      </div>}
       {embedded ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">
           This chat preview cannot pin the app. Publish it, open the site in Safari or Chrome on the
           phone, then add it to the Home Screen. It will open full-screen, like a real app.
         </p>
-      ) : (
+      ) : !compact && (
         <p className="mt-3 text-sm leading-relaxed text-muted">
           No Play Store listing. Pin Saheilaidum from the browser and it stays with your other apps.
         </p>
@@ -276,51 +280,42 @@ function PairGate({ profile }: { profile: Profile }) {
   const resetAll = useCouple((s) => s.resetAll);
   const [code, setCode] = useState("");
 
+  const valid = /^[A-Z0-9]{6}$/.test(code);
   return (
-    <Shell>
-      <button
-        type="button"
-        onClick={resetAll}
-        className="flex items-center gap-2 self-start text-sm text-muted hover:text-fg"
-      >
-        <ArrowLeft className="size-4" />
-        {profile.name}
-      </button>
-      <h1 className="mt-10 font-display text-3xl">Meet them here</h1>
-      <p className="mt-3 max-w-[36ch] text-sm text-muted">
-        One of you creates the room. The other types the six-character code. Same wifi is not required.
-      </p>
-      <div className="mt-auto space-y-3 pb-2">
-        <Button type="button" onClick={() => startPair()}>
-          Create a room
-        </Button>
-        <div className="rounded-3xl border border-line bg-surface p-4">
-          <label className="text-xs font-medium text-muted" htmlFor="code">
-            I have a code
-          </label>
-          <div className="mt-3 flex gap-2">
-            <input
-              id="code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              maxLength={8}
-              placeholder="e.g. 7K2M9Q"
-              className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 font-mono text-sm tracking-[0.2em] text-fg placeholder:text-subtle placeholder:tracking-normal outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            />
-            <Button
-              type="button"
-              size="md"
-              className="shrink-0"
-              disabled={code.trim().length < 4}
-              onClick={() => joinPair(code)}
-            >
-              Join
-            </Button>
+    <main className="twilight">
+      <div className="pair-wrap">
+        <header className="pair-nav">
+          <button type="button" onClick={resetAll} aria-label="Back to name entry">
+            <ArrowLeft size={18}/><span>{profile.name}</span>
+          </button>
+          <div><span className="pair-rings" aria-hidden="true"/>Saheilaidum</div>
+        </header>
+        <section className="pair-panel">
+          <div className="pair-view">
+            <h1>Meet them here</h1>
+            <p>Create a room and share the six-character code. You can join from different Wi-Fi networks.</p>
           </div>
-        </div>
+          <form onSubmit={(event) => { event.preventDefault(); if (valid) joinPair(code); }}>
+            <button className="pair-create" type="button" onClick={() => startPair()}>
+              <Plus size={22}/>Create a room
+            </button>
+            <div className="pair-or">or</div>
+            <label htmlFor="code">I have a code</label>
+            <div className="pair-actions">
+              <div>
+                <KeyRound size={19} aria-hidden="true"/>
+                <input id="code" value={code} autoCapitalize="characters" autoComplete="off"
+                  spellCheck={false} placeholder="e.g. 7K2M9Q"
+                  onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}/>
+              </div>
+              <button type="submit" disabled={!valid}>Join <ArrowRight size={18}/></button>
+            </div>
+            {code.length > 6 && <p role="alert">Enter just the six characters in your room code.</p>}
+          </form>
+        </section>
         <InstallHome compact />
       </div>
-    </Shell>
+    </main>
   );
 }
 
