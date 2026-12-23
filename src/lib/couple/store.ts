@@ -138,6 +138,13 @@ export const useCouple = create<CoupleState>()(
           notes: [],
           checkins: {},
           answers: {},
+          loveNotes: [],
+          surprises: [],
+          letters: [],
+          memories: [],
+          countdowns: [],
+          bucketList: [],
+          challengeCompletions: {},
         });
         return code;
       },
@@ -149,6 +156,13 @@ export const useCouple = create<CoupleState>()(
           notes: [],
           checkins: {},
           answers: {},
+          loveNotes: [],
+          surprises: [],
+          letters: [],
+          memories: [],
+          countdowns: [],
+          bucketList: [],
+          challengeCompletions: {},
         });
       },
       setPartner: (p) => {
