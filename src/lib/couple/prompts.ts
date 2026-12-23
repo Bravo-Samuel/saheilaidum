@@ -348,12 +348,12 @@ export function questionPoolForProfiles(profiles: PromptProfile[]): string[] {
     pool.push(...AGE_PROMPTS[ageGroups[0] as AgeGroup]);
   }
 
-  const stages = [...new Set(settings.map((item) => item.relationshipStage).filter(Boolean))];
+  const stages = [...new Set(settings.map((item) => item.relationshipStage).filter((stage) => stage && stage !== "prefer-not-to-say"))];
   if (stages.length === 1 && stages[0] !== "prefer-not-to-say") {
     pool.push(...STAGE_PROMPTS[stages[0] as Exclude<RelationshipStage, "prefer-not-to-say">]);
   }
 
-  const distances = [...new Set(settings.map((item) => item.distance))];
+  const distances = [...new Set(settings.map((item) => item.distance).filter((distance) => distance !== "both"))];
   if (distances.length === 1 && distances[0] !== "both") {
     pool.push(...DISTANCE_PROMPTS[distances[0] as Exclude<RelationshipDistance, "both">]);
   }
