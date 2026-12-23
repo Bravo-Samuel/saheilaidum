@@ -65,6 +65,11 @@ export function appNameFromHost(hostHeader) {
     .trim()
     .split(":")[0]
     .toLowerCase();
+  // This app is deployed on its own Vercel domain rather than a grok.me slug.
+  // Keep its manifest brand stable across the production alias and Vercel deploy aliases.
+  if (/^saheilaidum(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host)) {
+    return "Saheilaidum";
+  }
   if (!host.endsWith(".grok.me")) {
     return DEFAULT_APP_NAME;
   }
@@ -161,19 +166,40 @@ export function renderWebManifest(hostHeader) {
   const name = appNameFromHost(hostHeader);
   return JSON.stringify(
     {
+      id: "/",
       name,
       short_name: name,
-      id: "/",
+      description:
+        "A little world for two hearts. Share daily moments, sweet notes, memories, and quiet conversations — near or far.",
+      lang: "en",
+      dir: "ltr",
       start_url: "/",
       scope: "/",
       display: "standalone",
-      background_color: "#000000",
-      theme_color: "#000000",
+      display_override: ["standalone", "minimal-ui"],
+      orientation: "portrait",
+      background_color: "#031b19",
+      theme_color: "#031b19",
+      prefer_related_applications: false,
+      categories: ["lifestyle", "social"],
       icons: [
         {
-          src: "/__grok/icon-180.png",
-          sizes: "180x180",
+          src: "/icons/icon-192.png",
+          sizes: "192x192",
           type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "/icons/icon-512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "/icons/icon-maskable-512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable",
         },
       ],
     },

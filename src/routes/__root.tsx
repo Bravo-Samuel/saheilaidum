@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { PwaRegistrar } from "@/components/pwa-registrar";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Saheilaidum";
@@ -39,6 +40,7 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body className="bg-bg text-fg">
+        <PwaRegistrar />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />
