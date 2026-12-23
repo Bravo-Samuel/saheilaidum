@@ -72,7 +72,7 @@ type CoupleState = {
   messages: ChatMsg[];
   notes: ChatMsg[];
   checkins: Record<string, string[]>;
-  answers: Record<string, { from: string; text: string }[]>;
+  answers: Record<string, { from: string; text: string; question?: string }[]>;
   loveNotes: LoveNote[];
   surprises: Surprise[];
   letters: OpenWhenLetter[];
@@ -88,7 +88,7 @@ type CoupleState = {
   addMessage: (m: ChatMsg) => void;
   addNote: (m: ChatMsg) => void;
   addCheckin: (day: string, from: string) => void;
-  addAnswer: (day: string, from: string, text: string) => void;
+  addAnswer: (day: string, from: string, text: string, question?: string) => void;
   addLoveNote: (m: LoveNote) => void;
   addSurprise: (m: Surprise) => void;
   addLetter: (m: OpenWhenLetter) => void;
@@ -200,18 +200,19 @@ export const useCouple = create<CoupleState>()(
           if (list.includes(from)) return s;
           return { checkins: { ...s.checkins, [day]: [...list, from] } };
         }),
-      addAnswer: (day, from, text) =>
+      addAnswer: (day, from, text, question) =>
         set((s) => {
           const list = s.answers[day] ?? [];
+          const answer = { from, text, ...(question ? { question } : {}) };
           if (list.some((a) => a.from === from)) {
             return {
               answers: {
                 ...s.answers,
-                [day]: list.map((a) => (a.from === from ? { from, text } : a)),
+                [day]: list.map((a) => (a.from === from ? { ...a, ...answer } : a)),
               },
             };
           }
-          return { answers: { ...s.answers, [day]: [...list, { from, text }] } };
+          return { answers: { ...s.answers, [day]: [...list, answer] } };
         }),
       addLoveNote: (m) =>
         set((s) => s.loveNotes.some((x) => x.id === m.id)
