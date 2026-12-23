@@ -127,7 +127,7 @@ export const DAILY_PROMPTS = [
 ];
 
 export function promptForDay(day: string): string {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(day);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   if (!match) return DAILY_PROMPTS[0];
 
   const [, yearText, monthText, dayText] = match;
@@ -311,7 +311,7 @@ const NAME_PROMPTS = [
 ];
 
 function validDayNumber(day: string): number | null {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(day);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   if (!match) return null;
   const [, yearText, monthText, dayText] = match;
   const year = Number(yearText);
