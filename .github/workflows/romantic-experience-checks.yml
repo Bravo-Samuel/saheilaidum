@@ -1,0 +1,32 @@
+name: Romantic experience checks
+
+on:
+  push:
+    branches:
+      - features/romantic-experience
+  pull_request:
+    branches:
+      - ui/midnight-emerald-release
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      - name: Build preview assets
+        run: npm run build:dev
