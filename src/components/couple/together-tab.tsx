@@ -139,7 +139,7 @@ export function TogetherTab({
       {section === "daily" && <DailyRomance profile={profile} partner={partner} send={send} />}
       {section === "memories" && <MemoryGarden profile={profile} send={send} />}
       {section === "letters" && <OpenWhenLetters profile={profile} partner={partner} send={send} />}
-      {section === "plans" && <SharedPlans profile={profile} send={send} />}
+      {section === "plans" && <SharedPlans profile={profile} partner={partner} send={send} />}
     </div>
   );
 }
