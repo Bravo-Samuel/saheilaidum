@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { DAILY_PROMPTS, promptForDay } from "./prompts.ts";
+import { DAILY_PROMPTS, DEFAULT_QUESTION_PREFERENCES, promptForDay, promptForProfiles, questionPoolForProfiles } from "./prompts.ts";
 
 function dayAfter(start: string, offset: number): string {
   const [year, month, day] = start.split("-").map(Number);
@@ -34,4 +34,45 @@ describe("daily couple question rotation", () => {
     assert.equal(promptForDay("not-a-date"), DAILY_PROMPTS[0]);
     assert.equal(promptForDay("2026-02-31"), DAILY_PROMPTS[0]);
   });
+  it("uses valid calendar dates to rotate questions instead of falling back to the first prompt", () => {
+    assert.notEqual(promptForDay("2026-12-23"), DAILY_PROMPTS[0]);
+    assert.equal(promptForDay("2026-12-23"), promptForDay("2026-12-23"));
+  });
+
+  it("includes names only when both partners opt in", () => {
+    const first = { id: "a", name: "Ari", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, useNames: true } };
+    const second = { id: "b", name: "Mina", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, useNames: true } };
+    const oneOptedIn = questionPoolForProfiles([first, { ...second, questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES } }]);
+    const bothOptedIn = questionPoolForProfiles([first, second]);
+    assert.equal(oneOptedIn.some((question) => question.includes("Ari") || question.includes("Mina")), false);
+    assert.equal(bothOptedIn.some((question) => question.includes("Ari") && question.includes("Mina")), true);
+  });
+
+  it("uses age-aware questions only when both partners opt in to the same age range", () => {
+    const first = { id: "a", name: "Ari", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, ageAware: true, ageGroup: "18-24" as const } };
+    const second = { id: "b", name: "Mina", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, ageAware: true, ageGroup: "18-24" as const } };
+    const sharedAgePool = questionPoolForProfiles([first, second]);
+    assert.ok(sharedAgePool.some((question) => question.includes("first jobs")));
+    const mismatchPool = questionPoolForProfiles([
+      first,
+      { ...second, questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, ageAware: true, ageGroup: "25-34" as const } },
+    ]);
+    assert.equal(mismatchPool.some((question) => question.includes("first jobs")), false);
+  });
+
+  it("keeps personalized prompts consistent when partner profiles arrive in a different order", () => {
+    const first = { id: "a", name: "Ari", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, useNames: true, tone: "romantic" as const } };
+    const second = { id: "b", name: "Mina", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, useNames: true, tone: "romantic" as const } };
+    assert.equal(
+      promptForProfiles("2026-12-23", [first, second]),
+      promptForProfiles("2026-12-23", [second, first]),
+    );
+  });
+
+  it("returns the original shared rotation when either partner turns personalisation off", () => {
+    const first = { id: "a", name: "Ari", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, enabled: false, tone: "deep" as const } };
+    const second = { id: "b", name: "Mina", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, tone: "deep" as const } };
+    assert.equal(promptForProfiles("2026-12-23", [first, second]), promptForDay("2026-12-23"));
+  });
+
 });
