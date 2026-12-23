@@ -153,6 +153,250 @@ export function promptForDay(day: string): string {
   return DAILY_PROMPTS[index];
 }
 
+
+export type AgeGroup = "under-18" | "18-24" | "25-34" | "35-44" | "45-54" | "55-plus";
+export type RelationshipStage = "getting-to-know" | "dating" | "engaged" | "married" | "long-term" | "prefer-not-to-say";
+export type RelationshipDistance = "nearby" | "long-distance" | "both";
+export type QuestionTone = "balanced" | "romantic" | "gentle" | "playful" | "deep" | "inspirational";
+
+export type QuestionPreferences = {
+  enabled: boolean;
+  useNames: boolean;
+  ageAware: boolean;
+  ageGroup: AgeGroup | "";
+  relationshipStage: RelationshipStage | "";
+  distance: RelationshipDistance;
+  tone: QuestionTone;
+};
+
+export const DEFAULT_QUESTION_PREFERENCES: QuestionPreferences = {
+  enabled: true,
+  useNames: false,
+  ageAware: false,
+  ageGroup: "",
+  relationshipStage: "",
+  distance: "both",
+  tone: "balanced",
+};
+
+export type PromptProfile = {
+  id: string;
+  name: string;
+  questionPreferences?: Partial<QuestionPreferences>;
+};
+
+const TONE_PROMPTS: Record<Exclude<QuestionTone, "balanced">, string[]> = {
+  romantic: [
+    "What small moment makes our love feel quietly extraordinary?",
+    "What would make an ordinary evening feel romantic to us?",
+    "Which little gesture from me makes your heart feel close to mine?",
+    "What place would you choose for a memory that belongs only to us?",
+    "What does romance look like when nobody else is watching?",
+  ],
+  gentle: [
+    "What would help you feel a little more cared for this week?",
+    "What is something we can give each other more patience with?",
+    "When would you appreciate a quiet moment together?",
+    "What is one kind thing we can do for ourselves as a couple?",
+    "How can I make space for you to be exactly as you are?",
+  ],
+  playful: [
+    "What silly little tradition should become our signature?",
+    "If our relationship had a mascot, what would it be?",
+    "What harmless challenge should we try together this week?",
+    "Which of us would be more likely to get lost on a road trip, and why?",
+    "What would our imaginary couple game show be called?",
+  ],
+  deep: [
+    "What does being truly understood mean to you?",
+    "Which value should guide the choices we make together?",
+    "What have you learned about yourself through our relationship?",
+    "How can we disagree while still protecting each other's dignity?",
+    "What does trust look like in the small moments of everyday life?",
+  ],
+  inspirational: [
+    "What dream could we encourage each other to take one step toward?",
+    "What kind of positive difference would we like to make together?",
+    "What quality do we want to keep growing in each other?",
+    "What would our future selves thank us for beginning today?",
+    "How can we help each other feel brave about a new chapter?",
+  ],
+};
+
+const AGE_PROMPTS: Record<AgeGroup, string[]> = {
+  "under-18": [
+    "What is a hobby or creative skill you would enjoy learning together?",
+    "How can we encourage each other with school, work or personal goals?",
+    "What kind of fun, low-cost day would we plan together?",
+    "What is one boundary that helps both of us feel comfortable and respected?",
+  ],
+  "18-24": [
+    "What new experience would you like us to try as we discover more of the world?",
+    "How can we support each other's studies, first jobs or early ambitions?",
+    "What is one skill we could learn together this year?",
+    "What does a healthy balance between our relationship and personal goals look like?",
+  ],
+  "25-34": [
+    "Which personal goal would you like us to make room for this year?",
+    "What would make our routines feel more connected and less hurried?",
+    "What new experience should we plan around our hopes for the next few years?",
+    "How can we support each other's growth while building a life together?",
+  ],
+  "35-44": [
+    "What would help us protect meaningful time together in a busy season?",
+    "Which shared goal deserves more attention from us this year?",
+    "What family, friendship or community tradition would you like us to create?",
+    "How can we make everyday responsibilities feel more like teamwork?",
+  ],
+  "45-54": [
+    "What experience would you still love for us to discover together?",
+    "Which part of life would you like us to make more room for now?",
+    "What wisdom or experience would you enjoy sharing with each other?",
+    "What new tradition could make this chapter especially meaningful?",
+  ],
+  "55-plus": [
+    "Which place or experience would you still love to explore together?",
+    "What story from your life would you like me to know more deeply?",
+    "What simple ritual would make our days feel more connected?",
+    "What would a joyful and meaningful next chapter look like for us?",
+  ],
+};
+
+const STAGE_PROMPTS: Record<Exclude<RelationshipStage, "prefer-not-to-say">, string[]> = {
+  "getting-to-know": [
+    "What is something you would enjoy learning about each other at your own pace?",
+    "What kind of conversation helps you feel comfortable and heard?",
+    "What is a simple activity that would help us get to know each other better?",
+  ],
+  dating: [
+    "What kind of date helps you feel most connected?",
+    "What new experience would you like us to plan for our next time together?",
+    "What little tradition would make our relationship feel more like ours?",
+  ],
+  engaged: [
+    "Which shared value would you like us to keep at the centre of our future?",
+    "What everyday ritual would help us feel like a team?",
+    "What is one hope you would like us to carry into married life?",
+  ],
+  married: [
+    "What is one small way we can keep choosing each other in everyday life?",
+    "Which shared responsibility could we make feel more balanced?",
+    "What tradition would you like us to renew or create together?",
+  ],
+  "long-term": [
+    "What is something new we can discover about each other in this chapter?",
+    "Which memory reminds you how far we have grown together?",
+    "What fresh experience could bring a little adventure into our routine?",
+  ],
+};
+
+const DISTANCE_PROMPTS: Record<Exclude<RelationshipDistance, "both">, string[]> = {
+  nearby: [
+    "What nearby place should we explore together without making a big plan?",
+    "What small in-person ritual would make our week feel more connected?",
+    "What would you enjoy doing together for an unhurried hour?",
+  ],
+  "long-distance": [
+    "What small ritual could make the distance feel gentler this week?",
+    "What would you like us to do together on a video call?",
+    "What should we plan for the first ordinary day after we next meet?",
+  ],
+};
+
+const NAME_PROMPTS = [
+  "What is one thing {first} and {second} do that makes them a good team?",
+  "What new little tradition should {first} and {second} create together?",
+  "What would make an ordinary day feel special for {first} and {second}?",
+  "Which shared dream should {first} and {second} take one small step toward?",
+];
+
+function validDayNumber(day: string): number | null {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(day);
+  if (!match) return null;
+  const [, yearText, monthText, dayText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const date = Number(dayText);
+  const timestamp = Date.UTC(year, month - 1, date);
+  const parsed = new Date(timestamp);
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== date
+  ) return null;
+  return Math.floor(timestamp / 86_400_000);
+}
+
+function preferencesFor(profile: PromptProfile) {
+  return { ...DEFAULT_QUESTION_PREFERENCES, ...profile.questionPreferences };
+}
+
+export function questionPoolForProfiles(profiles: PromptProfile[]): string[] {
+  const people = profiles.length ? profiles : [];
+  if (people.some((person) => !preferencesFor(person).enabled)) return DAILY_PROMPTS;
+
+  const settings = people.map(preferencesFor);
+  const pool = [...DAILY_PROMPTS];
+
+  const chosenTones = [...new Set(settings.map((item) => item.tone).filter((tone) => tone !== "balanced"))];
+  if (chosenTones.length === 1) pool.push(...TONE_PROMPTS[chosenTones[0] as Exclude<QuestionTone, "balanced">]);
+  else if (chosenTones.length > 1) pool.push(...TONE_PROMPTS.gentle);
+
+  const allAgeAware = settings.length > 0 && settings.every((item) => item.ageAware && item.ageGroup);
+  const ageGroups = [...new Set(settings.map((item) => item.ageGroup).filter(Boolean))];
+  if (allAgeAware && ageGroups.length === 1) {
+    pool.push(...AGE_PROMPTS[ageGroups[0] as AgeGroup]);
+  }
+
+  const stages = [...new Set(settings.map((item) => item.relationshipStage).filter(Boolean))];
+  if (stages.length === 1 && stages[0] !== "prefer-not-to-say") {
+    pool.push(...STAGE_PROMPTS[stages[0] as Exclude<RelationshipStage, "prefer-not-to-say">]);
+  }
+
+  const distances = [...new Set(settings.map((item) => item.distance))];
+  if (distances.length === 1 && distances[0] !== "both") {
+    pool.push(...DISTANCE_PROMPTS[distances[0] as Exclude<RelationshipDistance, "both">]);
+  }
+
+  if (people.length === 2 && settings.every((item) => item.useNames)) {
+    const [first, second] = [...people].sort((a, b) => a.id.localeCompare(b.id));
+    pool.push(...NAME_PROMPTS.map((question) =>
+      question.replace("{first}", first!.name).replace("{second}", second!.name),
+    ));
+  }
+
+  return [...new Set(pool)];
+}
+
+export function promptForProfiles(day: string, profiles: PromptProfile[]): string {
+  const dayNumber = validDayNumber(day);
+  if (dayNumber === null) return DAILY_PROMPTS[0];
+
+  const pool = questionPoolForProfiles(profiles);
+  if (pool.length === DAILY_PROMPTS.length && pool.every((question, index) => question === DAILY_PROMPTS[index])) {
+    return promptForDay(day);
+  }
+
+  const signature = profiles
+    .map((person) => {
+      const pref = preferencesFor(person);
+      return [
+        person.id,
+        pref.enabled,
+        pref.useNames,
+        pref.ageAware,
+        pref.ageGroup,
+        pref.relationshipStage,
+        pref.distance,
+        pref.tone,
+      ].join(":");
+    })
+    .sort()
+    .join("|");
+  const offset = Array.from(signature).reduce((value, character) => ((value * 31) + character.charCodeAt(0)) >>> 0, 7) % pool.length;
+  return pool[(dayNumber + offset) % pool.length] ?? pool[0] ?? DAILY_PROMPTS[0];
+}
+
 export function todayKey(d = new Date()): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
