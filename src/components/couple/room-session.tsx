@@ -1,21 +1,43 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useP2PRoom } from "@/lib/multiplayer/use-p2p-room";
 import { roomIdFromCode, todayKey } from "@/lib/couple/prompts";
-import { useCouple, type ChatMsg, type Profile } from "@/lib/couple/store";
+import {
+  useCouple,
+  type BucketListItem,
+  type ChatMsg,
+  type CountdownEvent,
+  type LoveNote,
+  type MemoryEntry,
+  type OpenWhenLetter,
+  type Profile,
+  type Surprise,
+} from "@/lib/couple/store";
 
 export type Wire =
   | { kind: "hello"; id: string; profile: Profile; day?: string; receivedFrom?: string }
   | { kind: "chat"; msg: ChatMsg }
   | { kind: "note"; msg: ChatMsg }
   | { kind: "checkin"; day: string; from: string }
-  | { kind: "answer"; day: string; from: string; text: string };
+  | { kind: "answer"; day: string; from: string; text: string }
+  | { kind: "love-note"; msg: LoveNote }
+  | { kind: "surprise"; msg: Surprise }
+  | { kind: "letter"; letter: OpenWhenLetter }
+  | { kind: "letter-open"; id: string; from: string }
+  | { kind: "memory"; memory: MemoryEntry }
+  | { kind: "countdown"; event: CountdownEvent }
+  | { kind: "bucket"; item: BucketListItem }
+  | { kind: "bucket-toggle"; id: string; from: string }
+  | { kind: "challenge"; day: string; from: string };
 
 
 function isWire(v: unknown): v is Wire {
   if (!v || typeof v !== "object") return false;
   const k = (v as { kind?: unknown }).kind;
   return (
-    k === "hello" || k === "chat" || k === "note" || k === "checkin" || k === "answer"
+    k === "hello" || k === "chat" || k === "note" || k === "checkin" || k === "answer" ||
+    k === "love-note" || k === "surprise" || k === "letter" || k === "letter-open" ||
+    k === "memory" || k === "countdown" || k === "bucket" || k === "bucket-toggle" ||
+    k === "challenge"
   );
 }
 
@@ -31,6 +53,15 @@ export function applyWire(data: unknown) {
   else if (data.kind === "note") s.addNote(data.msg);
   else if (data.kind === "checkin") s.addCheckin(data.day, data.from);
   else if (data.kind === "answer") s.addAnswer(data.day, data.from, data.text);
+  else if (data.kind === "love-note") s.addLoveNote(data.msg);
+  else if (data.kind === "surprise") s.addSurprise(data.msg);
+  else if (data.kind === "letter") s.addLetter(data.letter);
+  else if (data.kind === "letter-open") s.openLetter(data.id, data.from);
+  else if (data.kind === "memory") s.addMemory(data.memory);
+  else if (data.kind === "countdown") s.addCountdown(data.event);
+  else if (data.kind === "bucket") s.addBucketItem(data.item);
+  else if (data.kind === "bucket-toggle") s.toggleBucketItem(data.id, data.from);
+  else if (data.kind === "challenge") s.completeChallenge(data.day, data.from);
 }
 
 export function RoomSession({
