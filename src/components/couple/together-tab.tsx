@@ -459,7 +459,8 @@ function OpenWhenLetters({ profile, partner, send }: { profile: Profile; partner
   );
 }
 
-function SharedPlans({ profile, send }: { profile: Profile; send: (data: Wire) => void }) {
+function SharedPlans({ profile, partner, send }: { profile: Profile; partner: Profile | null; send: (data: Wire) => void }) {
+  const quizQuestions = useMemo(() => questionPoolForProfiles([profile, ...(partner ? [partner] : [])]), [profile, partner]);
   const countdowns = useCouple((s) => s.countdowns);
   const bucketList = useCouple((s) => s.bucketList);
   const addCountdown = useCouple((s) => s.addCountdown);
@@ -503,7 +504,7 @@ function SharedPlans({ profile, send }: { profile: Profile; send: (data: Wire) =
   }
 
   function pickQuiz() {
-    const question = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)]!;
+    const question = quizQuestions[Math.floor(Math.random() * quizQuestions.length)]!;
     setQuiz(question);
     const surprise: Surprise = { id: newId(), from: profile.id, at: Date.now(), category: "playful", text: `A little question for us: ${question}` };
     useCouple.getState().addSurprise(surprise);
