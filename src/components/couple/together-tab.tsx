@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { newId, todayKey } from "@/lib/couple/prompts";
+import { newId, questionPoolForProfiles, todayKey } from "@/lib/couple/prompts";
 import {
   useCouple,
   type BucketListItem,
@@ -30,16 +30,6 @@ import { cn } from "@/lib/utils";
 
 type TogetherSection = "daily" | "memories" | "letters" | "plans";
 
-const QUIZ_QUESTIONS = [
-  "What is one little thing that instantly makes you feel loved?",
-  "Which place would you choose for a slow weekend together?",
-  "What do you think was our funniest moment?",
-  "What new tradition should we start?",
-  "Which song feels most like our story right now?",
-  "What is something you would love to learn together?",
-  "What would our perfect no-plans day look like?",
-  "Which tiny habit of mine makes you smile?",
-];
 
 const INPUT_CLASS = "mt-2 h-12 w-full rounded-xl border border-line-strong bg-[#031d1b]/75 px-4 text-sm text-fg placeholder:text-fg/40 outline-none transition focus:border-lavender/70 focus:ring-2 focus:ring-lavender/20";
 const TEXTAREA_CLASS = "mt-2 min-h-24 w-full resize-y rounded-xl border border-line-strong bg-[#031d1b]/75 px-4 py-3 text-sm leading-relaxed text-fg placeholder:text-fg/40 outline-none transition focus:border-lavender/70 focus:ring-2 focus:ring-lavender/20";
@@ -165,6 +155,7 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
   const [note, setNote] = useState("");
   const [surpriseText, setSurpriseText] = useState("");
   const [quizQuestion, setQuizQuestion] = useState("");
+  const quizQuestions = useMemo(() => questionPoolForProfiles([profile, ...(partner ? [partner] : [])]), [profile, partner]);
   const prompt = useMemo(() => LOVE_NOTE_PROMPTS[
     [...day].reduce((sum, character) => sum + character.charCodeAt(0), 0) % LOVE_NOTE_PROMPTS.length
   ], [day]);
@@ -200,7 +191,7 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
   }
 
   function pickQuiz() {
-    const question = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)]!;
+    const question = quizQuestions[Math.floor(Math.random() * quizQuestions.length)]!;
     setQuizQuestion(question);
     const msg: Surprise = {
       id: newId(), from: profile.id, at: Date.now(), category: "playful",
