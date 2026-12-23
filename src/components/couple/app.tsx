@@ -736,7 +736,7 @@ function QuestionPreferencesPanel({ profile }: { profile: Profile }) {
           </p>
         </div>
         <p className="text-xs leading-relaxed text-fg/45">
-          To keep one daily question consistent on both devices, your selected question preferences are shared only with your paired partner. Age-specific questions are used only when both partners enable age-aware questions and choose the same age range. Your age range is shared only while Age-aware questions is turned on. No birth date is collected.
+          To keep one daily question consistent on both devices, your selected question preferences are shared only with your paired partner. Names appear in questions only when both partners opt in. Age-specific questions require both partners to enable age-aware questions and choose the same age range; relationship-stage questions require a shared stage choice. If tones differ, Saheilaidum uses a gentle shared mix. Your age range is shared only while Age-aware questions is turned on. No birth date is collected.
         </p>
       </div>
     </details>
