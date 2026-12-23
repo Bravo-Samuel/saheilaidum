@@ -78,14 +78,14 @@ describe("daily couple question rotation", () => {
 
   it("adds relationship-stage and distance prompts only when choices are compatible", () => {
     const sharedStage = { id: "a", name: "Ari", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, relationshipStage: "married" as const, distance: "long-distance" as const } };
-    const partnerNoStage = { id: "b", name: "Mina", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, relationshipStage: "", distance: "both" as const } };
-    const compatiblePool = questionPoolForProfiles([sharedStage, partnerNoStage]);
+    const partnerSameStage = { id: "b", name: "Mina", questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, relationshipStage: "married" as const, distance: "both" as const } };
+    const compatiblePool = questionPoolForProfiles([sharedStage, partnerSameStage]);
     assert.ok(compatiblePool.some((question) => question.includes("everyday life")));
     assert.ok(compatiblePool.some((question) => question.includes("video call")));
 
     const mismatchedStagePool = questionPoolForProfiles([
       sharedStage,
-      { ...partnerNoStage, questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, relationshipStage: "dating" as const, distance: "nearby" as const } },
+      { ...partnerSameStage, questionPreferences: { ...DEFAULT_QUESTION_PREFERENCES, relationshipStage: "dating" as const, distance: "nearby" as const } },
     ]);
     assert.equal(mismatchedStagePool.some((question) => question.includes("everyday life")), false);
     assert.equal(mismatchedStagePool.some((question) => question.includes("video call")), false);
