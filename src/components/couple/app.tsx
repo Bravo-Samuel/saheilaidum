@@ -432,7 +432,8 @@ function HomeTab({
   const addCheckin = useCouple((s) => s.addCheckin);
   const addAnswer = useCouple((s) => s.addAnswer);
   const day = todayKey();
-  const prompt = useMemo(() => promptForProfiles(day, [profile, ...(partner ? [partner] : [])]), [day, profile, partner]);
+  const savedDailyQuestion = (answers[day] ?? []).find((item) => item.question)?.question;
+  const prompt = useMemo(() => savedDailyQuestion ?? promptForProfiles(day, [profile, ...(partner ? [partner] : [])]), [day, profile, partner, savedDailyQuestion]);
   const mine = (checkins[day] ?? []).includes(profile.id);
   const theirs = partner ? (checkins[day] ?? []).includes(partner.id) : false;
   const streak = streakLength(checkins, profile.id, partner?.id);
@@ -735,7 +736,7 @@ function QuestionPreferencesPanel({ profile }: { profile: Profile }) {
           </p>
         </div>
         <p className="text-xs leading-relaxed text-fg/45">
-          To keep one daily question consistent on both devices, your selected question preferences are shared only with your paired partner. Your age range is shared only while Age-aware questions is turned on. No birth date is collected.
+          To keep one daily question consistent on both devices, your selected question preferences are shared only with your paired partner. Age-specific questions are used only when both partners enable age-aware questions and choose the same age range. Your age range is shared only while Age-aware questions is turned on. No birth date is collected.
         </p>
       </div>
     </details>
