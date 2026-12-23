@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
 import { TogetherTab } from "@/components/couple/together-tab";
 
-import { newId, promptForDay, todayKey } from "@/lib/couple/prompts";
+import { DEFAULT_QUESTION_PREFERENCES, newId, promptForDay, promptForProfiles, todayKey, type QuestionPreferences } from "@/lib/couple/prompts";
 import { streakLength, useCouple, type Profile } from "@/lib/couple/store";
 import { cn } from "@/lib/utils";
 
@@ -432,7 +432,7 @@ function HomeTab({
   const addCheckin = useCouple((s) => s.addCheckin);
   const addAnswer = useCouple((s) => s.addAnswer);
   const day = todayKey();
-  const prompt = useMemo(() => promptForDay(day), [day]);
+  const prompt = useMemo(() => promptForProfiles(day, [profile, ...(partner ? [partner] : [])]), [day, profile, partner]);
   const mine = (checkins[day] ?? []).includes(profile.id);
   const theirs = partner ? (checkins[day] ?? []).includes(partner.id) : false;
   const streak = streakLength(checkins, profile.id, partner?.id);
@@ -467,8 +467,8 @@ function HomeTab({
     e.preventDefault();
     const text = answer.trim();
     if (!text) return;
-    addAnswer(day, profile.id, text);
-    send({ kind: "answer", day, from: profile.id, text });
+    addAnswer(day, profile.id, text, prompt);
+    send({ kind: "answer", day, from: profile.id, text, question: prompt });
     setAnswer("");
   }
 
@@ -559,7 +559,7 @@ function HomeTab({
                   <p className="text-xs font-semibold tracking-[0.12em] text-gold uppercase">
                     {new Date(`${pastDay}T00:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
                   </p>
-                  <p className="mt-2 font-display text-lg leading-snug text-fg">{promptForDay(pastDay)}</p>
+                  <p className="mt-2 font-display text-lg leading-snug text-fg">{(answers[pastDay] ?? []).find((item) => item.question)?.question ?? promptForDay(pastDay)}</p>
                   {(answers[pastDay] ?? []).map((item) => (
                     <p key={item.from} className="mt-2 text-sm leading-relaxed text-fg/70">
                       {(item.from === profile.id ? "You" : partner?.name ?? "Them")}: {item.text}
@@ -601,6 +601,8 @@ function HomeTab({
         </div>
       </details>
 
+      <QuestionPreferencesPanel profile={profile} />
+
       <details className="midnight-accordion">
         <summary>
           <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> Room settings</span>
@@ -622,6 +624,121 @@ function HomeTab({
         </div>
       </details>
     </div>
+  );
+}
+
+
+function QuestionPreferencesPanel({ profile }: { profile: Profile }) {
+  const setQuestionPreferences = useCouple((s) => s.setQuestionPreferences);
+  const preferences: QuestionPreferences = {
+    ...DEFAULT_QUESTION_PREFERENCES,
+    ...profile.questionPreferences,
+  };
+  const selectClass = "mt-2 h-12 w-full rounded-xl border border-line-strong bg-[#031d1b]/75 px-3 text-sm text-fg outline-none transition focus:border-lavender/70 focus:ring-2 focus:ring-lavender/20 disabled:cursor-not-allowed disabled:opacity-45";
+  const checkboxClass = "size-4 shrink-0 accent-[#b79bdc]";
+
+  return (
+    <details className="midnight-accordion">
+      <summary>
+        <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> My question preferences</span>
+        <ChevronDown className="midnight-chevron size-5" />
+      </summary>
+      <div className="midnight-accordion-content space-y-4">
+        <p className="text-sm leading-relaxed text-fg/65">
+          Choose how Saheilaidum shapes your daily couple questions. Nothing here is required, and you can change it any time.
+        </p>
+
+        <label className="flex items-center justify-between gap-3 rounded-xl border border-line-strong bg-black/10 p-3">
+          <span>
+            <span className="block text-sm font-semibold text-fg">Personalise daily questions</span>
+            <span className="mt-1 block text-xs text-fg/50">Turn off to return to the original shared question rotation.</span>
+          </span>
+          <input type="checkbox" className={checkboxClass} checked={preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ enabled: event.target.checked })} />
+        </label>
+
+        <label className="flex items-center justify-between gap-3">
+          <span className="text-sm text-fg">Use our names in some questions</span>
+          <input type="checkbox" className={checkboxClass} checked={preferences.useNames}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ useNames: event.target.checked })} />
+        </label>
+
+        <label className="flex items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm text-fg">Age-aware questions</span>
+            <span className="mt-1 block text-xs text-fg/50">Uses an age range, never a birth date.</span>
+          </span>
+          <input type="checkbox" className={checkboxClass} checked={preferences.ageAware}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ ageAware: event.target.checked })} />
+        </label>
+        <label className="block text-xs font-semibold text-fg/75">
+          Your age range
+          <select className={selectClass} value={preferences.ageGroup}
+            disabled={!preferences.enabled || !preferences.ageAware}
+            onChange={(event) => setQuestionPreferences({ ageGroup: event.target.value as QuestionPreferences["ageGroup"] })}>
+            <option value="">Choose an age range</option>
+            <option value="under-18">Under 18</option>
+            <option value="18-24">18–24</option>
+            <option value="25-34">25–34</option>
+            <option value="35-44">35–44</option>
+            <option value="45-54">45–54</option>
+            <option value="55-plus">55 and above</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-semibold text-fg/75">
+          Relationship stage
+          <select className={selectClass} value={preferences.relationshipStage}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ relationshipStage: event.target.value as QuestionPreferences["relationshipStage"] })}>
+            <option value="">Choose not to specify</option>
+            <option value="getting-to-know">Getting to know each other</option>
+            <option value="dating">Dating</option>
+            <option value="engaged">Engaged</option>
+            <option value="married">Married</option>
+            <option value="long-term">Long-term partnership</option>
+            <option value="prefer-not-to-say">Prefer not to say</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-semibold text-fg/75">
+          Relationship distance
+          <select className={selectClass} value={preferences.distance}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ distance: event.target.value as QuestionPreferences["distance"] })}>
+            <option value="both">A mix of both / no preference</option>
+            <option value="nearby">We live nearby</option>
+            <option value="long-distance">Long-distance</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-semibold text-fg/75">
+          Preferred question tone
+          <select className={selectClass} value={preferences.tone}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ tone: event.target.value as QuestionPreferences["tone"] })}>
+            <option value="balanced">Balanced</option>
+            <option value="romantic">Romantic</option>
+            <option value="gentle">Gentle</option>
+            <option value="playful">Playful</option>
+            <option value="deep">Deep and thoughtful</option>
+            <option value="inspirational">Inspirational</option>
+          </select>
+        </label>
+
+        <div className="rounded-xl border border-lavender/20 bg-lavender/5 p-3">
+          <p className="text-sm font-semibold text-fg">Respect &amp; dignity</p>
+          <p className="mt-1 text-xs leading-relaxed text-fg/60">
+            Respectful, considerate wording is always on. Your tone choice changes the style, never the respect shown to either partner.
+          </p>
+        </div>
+        <p className="text-xs leading-relaxed text-fg/45">
+          To keep one daily question consistent on both devices, your selected question preferences are shared only with your paired partner. Your age range is shared only while Age-aware questions is turned on. No birth date is collected.
+        </p>
+      </div>
+    </details>
   );
 }
 
