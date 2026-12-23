@@ -348,8 +348,9 @@ export function questionPoolForProfiles(profiles: PromptProfile[]): string[] {
     pool.push(...AGE_PROMPTS[ageGroups[0] as AgeGroup]);
   }
 
-  const stages = [...new Set(settings.map((item) => item.relationshipStage).filter((stage) => stage && stage !== "prefer-not-to-say"))];
-  if (stages.length === 1 && stages[0] !== "prefer-not-to-say") {
+  const stages = settings.map((item) => item.relationshipStage);
+  if (stages.length > 0 && stages.every((stage) => stage && stage !== "prefer-not-to-say") &&
+      new Set(stages).size === 1) {
     pool.push(...STAGE_PROMPTS[stages[0] as Exclude<RelationshipStage, "prefer-not-to-say">]);
   }
 
