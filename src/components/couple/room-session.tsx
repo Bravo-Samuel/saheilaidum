@@ -18,7 +18,7 @@ export type Wire =
   | { kind: "chat"; msg: ChatMsg }
   | { kind: "note"; msg: ChatMsg }
   | { kind: "checkin"; day: string; from: string }
-  | { kind: "answer"; day: string; from: string; text: string }
+  | { kind: "answer"; day: string; from: string; text: string; question?: string }
   | { kind: "love-note"; msg: LoveNote }
   | { kind: "surprise"; msg: Surprise }
   | { kind: "letter"; letter: OpenWhenLetter }
@@ -47,12 +47,12 @@ export function applyWire(data: unknown) {
   if (data.kind === "hello") {
     if (!data.profile || data.profile.id !== data.id || data.id === s.profile?.id) return;
     if (s.partner && s.partner.id !== data.id) return;
-    if (!s.partner || s.partner.name !== data.profile.name) s.setPartner(data.profile);
+    if (!s.partner || JSON.stringify(s.partner) !== JSON.stringify(data.profile)) s.setPartner(data.profile);
   }
   else if (data.kind === "chat") s.addMessage(data.msg);
   else if (data.kind === "note") s.addNote(data.msg);
   else if (data.kind === "checkin") s.addCheckin(data.day, data.from);
-  else if (data.kind === "answer") s.addAnswer(data.day, data.from, data.text);
+  else if (data.kind === "answer") s.addAnswer(data.day, data.from, data.text, data.question);
   else if (data.kind === "love-note") s.addLoveNote(data.msg);
   else if (data.kind === "surprise") s.addSurprise(data.msg);
   else if (data.kind === "letter") s.addLetter(data.letter);
@@ -108,7 +108,7 @@ export function RoomSession({
           !data.profile || data.profile.id !== data.id || data.id === profile.id ||
           state.partner?.id !== data.id || state.profile?.id !== profile.id) return;
       const mine = state.answers[day]?.find((a) => a.from === profile.id);
-      if (mine) sendPeer({ kind: "answer", day, from: profile.id, text: mine.text }, peer);
+      if (mine) sendPeer({ kind: "answer", day, from: profile.id, text: mine.text, question: mine.question }, peer);
     });
 
     return () => {
@@ -124,7 +124,18 @@ export function RoomSession({
       if (state.pairCode !== code) return;
       const day = todayKey();
       const receivedFrom = state.answers[day]?.find((a) => a.from === state.partner?.id)?.from;
-      sendRef.current({ kind: "hello", id: profile.id, profile, day, receivedFrom });
+      const preferences = profile.questionPreferences;
+      const sharedProfile: Profile = preferences
+        ? {
+            ...profile,
+            questionPreferences: {
+              ...preferences,
+              // Only send an age range when the member has explicitly enabled age-aware questions.
+              ageGroup: preferences.enabled && preferences.ageAware ? preferences.ageGroup : "",
+            },
+          }
+        : profile;
+      sendRef.current({ kind: "hello", id: profile.id, profile: sharedProfile, day, receivedFrom });
     };
     announce();
     const t = window.setInterval(announce, 4000);
