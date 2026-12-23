@@ -16,15 +16,17 @@ import {
   MapPin,
   Settings2,
   Users,
+  Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
+import { TogetherTab } from "@/components/couple/together-tab";
 
 import { newId, promptForDay, todayKey } from "@/lib/couple/prompts";
 import { streakLength, useCouple, type Profile } from "@/lib/couple/store";
 import { cn } from "@/lib/utils";
 
-type Tab = "home" | "chat" | "notes";
+type Tab = "home" | "together" | "chat" | "notes";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -349,10 +351,11 @@ function Room({
   return (
     <Shell
       footer={
-        <nav className="midnight-nav mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
+        <nav className="midnight-nav mt-3 grid grid-cols-4 gap-1 rounded-2xl border border-line bg-surface p-1">
           {(
             [
               ["home", "Home", Flame],
+              ["together", "Together", Heart],
               ["chat", "Chat", MessageCircle],
               ["notes", "Notes", BookOpen],
             ] as const
@@ -402,6 +405,7 @@ function Room({
           send={send}
         />
       )}
+      {tab === "together" && <TogetherTab profile={profile} partner={partner} send={send} />}
       {tab === "chat" && <ChatTab profile={profile} send={send} />}
       {tab === "notes" && <NotesTab profile={profile} send={send} />}
     </Shell>
