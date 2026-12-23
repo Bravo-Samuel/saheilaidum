@@ -2,11 +2,16 @@ import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   BookOpen,
+  CalendarDays,
   Check,
+  ChevronDown,
   Copy,
   Flame,
+  MapPin,
   MessageCircle,
   Send,
+  Settings2,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -52,8 +57,8 @@ export function CoupleApp() {
 
 function Shell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-5 pb-[max(5.75rem,calc(env(safe-area-inset-bottom)+4.5rem))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <div className="midnight-shell min-h-dvh text-fg">
+      <div className="midnight-container mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5 pb-[max(6.25rem,calc(env(safe-area-inset-bottom)+5rem))] pt-[max(1.1rem,env(safe-area-inset-top))]">
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         {footer}
       </div>
@@ -322,7 +327,7 @@ function Room({
   return (
     <Shell
       footer={
-        <nav className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
+        <nav className="midnight-nav mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
           {(
             [
               ["home", "Home", Flame],
@@ -335,8 +340,8 @@ function Room({
               type="button"
               onClick={() => setTab(id)}
               className={cn(
-                "flex h-11 items-center justify-center gap-2 rounded-xl text-xs font-medium",
-                tab === id ? "bg-raised text-fg" : "text-muted",
+                "midnight-nav-item flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-medium",
+                tab === id ? "is-active text-fg" : "text-muted",
               )}
             >
               <Icon className="size-4" />
@@ -346,17 +351,21 @@ function Room({
         </nav>
       }
     >
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Saheilaidum</p>
-          <h1 className="mt-1 font-display text-2xl">
+      <header className="midnight-room-header flex items-start justify-between gap-3">
+        <div className="relative z-10 min-w-0">
+          <div className="midnight-brand flex items-center gap-2">
+            <Flame className="size-5 text-gold" strokeWidth={1.8} />
+            <p className="text-[0.68rem] font-semibold tracking-[0.24em] text-fg/85 uppercase">Saheilaidum</p>
+          </div>
+          <h1 className="mt-5 font-display text-5xl leading-none text-fg sm:text-6xl">
             {partner ? `${profile.mark} · ${partner.mark}` : profile.name}
           </h1>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-4 flex items-center gap-2 text-sm text-fg/80">
+            <span className={cn("midnight-status-dot", together ? "is-connected" : "")} />
             {together ? (connected ? "Together" : "Finding each other") : "Waiting for them"}
           </p>
         </div>
-        <button type="button" onClick={leavePair} className="text-xs text-muted hover:text-fg">
+        <button type="button" onClick={leavePair} className="midnight-outline-button relative z-10">
           Leave
         </button>
       </header>
@@ -367,6 +376,7 @@ function Room({
           partner={partner}
           code={code}
           together={together}
+          onLeave={leavePair}
           send={send}
         />
       )}
@@ -381,12 +391,14 @@ function HomeTab({
   partner,
   code,
   together,
+  onLeave,
   send,
 }: {
   profile: Profile;
   partner: Profile | null;
   code: string;
   together: boolean;
+  onLeave: () => void;
   send: (data: Wire) => void;
 }) {
   const checkins = useCouple((s) => s.checkins);
@@ -404,6 +416,11 @@ function HomeTab({
   const theirAnswer = partner
     ? (answers[day] ?? []).find((a) => a.from === partner.id)?.text
     : undefined;
+  const historyDays = Object.keys(answers)
+    .filter((key) => key !== day && (answers[key] ?? []).length > 0)
+    .sort()
+    .reverse()
+    .slice(0, 8);
 
   async function copyCode() {
     try {
@@ -430,69 +447,178 @@ function HomeTab({
   }
 
   return (
-    <div className="mt-8 flex flex-1 flex-col gap-4">
-      <section className="rounded-3xl border border-line bg-surface p-5">
-        <p className="text-xs font-medium text-muted">Room code</p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="font-mono text-2xl tracking-[0.28em] text-fg">{code}</p>
-          <Button type="button" variant="quiet" size="icon" onClick={copyCode} aria-label="Copy code">
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+    <div className="midnight-home mt-7 flex flex-1 flex-col gap-4">
+      <section className="midnight-card midnight-code-card rounded-3xl p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="midnight-card-label flex items-center gap-2">
+            <Users className="size-4" />
+            Room code
+          </p>
+          <span className="text-xs text-fg/55">{together ? "Your shared room" : "Invite your person"}</span>
+        </div>
+        <div className="midnight-code-row mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+          <p className="min-w-0 font-display text-4xl tracking-[0.22em] text-gold sm:text-5xl">{code}</p>
+          <Button
+            type="button"
+            variant="quiet"
+            size="icon"
+            className="midnight-copy-button shrink-0"
+            onClick={copyCode}
+            aria-label="Copy room code"
+          >
+            {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
           </Button>
         </div>
         {!together && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-fg/75">
             Give this code to them. They open Saheilaidum, join, and you both stay in this room.
           </p>
         )}
+        {copied && <p className="mt-2 text-xs text-lavender">Room code copied</p>}
       </section>
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-3xl border border-line bg-surface p-4">
-          <p className="text-xs text-muted">Streak</p>
-          <p className="mt-2 font-display text-3xl tabular-nums">{streak}</p>
-          <p className="mt-1 text-xs text-muted">days you both arrived</p>
+        <div className="midnight-card midnight-stat-card rounded-3xl p-4 sm:p-5">
+          <p className="midnight-card-label flex items-center gap-2"><Flame className="size-4 text-gold" /> Streak</p>
+          <p className="midnight-stat-value mt-3 font-display text-5xl tabular-nums text-gold">{streak}</p>
+          <p className="mt-1 max-w-[13ch] text-xs leading-relaxed text-fg/65">days you both arrived</p>
         </div>
-        <div className="rounded-3xl border border-line bg-surface p-4">
-          <p className="text-xs text-muted">Today</p>
-          <p className="mt-2 font-display text-lg">
+        <div className="midnight-card midnight-stat-card rounded-3xl p-4 sm:p-5">
+          <p className="midnight-card-label flex items-center gap-2"><CalendarDays className="size-4" /> Today</p>
+          <p className="mt-5 font-display text-2xl text-fg">
             {mine && theirs ? "Both here" : mine ? "You are in" : "Not yet"}
           </p>
           <button
             type="button"
             disabled={mine}
             onClick={checkIn}
-            className="mt-3 text-xs font-medium text-accent disabled:text-subtle"
+            className="midnight-checkin-button mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
           >
+            <MapPin className="size-4" />
             {mine ? "Checked in" : "I am here"}
           </button>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line bg-surface p-5">
-        <p className="text-xs font-medium text-muted">Today's question</p>
-        <p className="mt-2 font-display text-xl leading-snug">{prompt}</p>
+      <section className="midnight-card midnight-question-card rounded-3xl p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="midnight-card-label">Today's question</p>
+          <span className="midnight-question-mark">?</span>
+        </div>
+        <p className="mt-4 font-display text-3xl leading-[1.12] text-fg sm:text-4xl">
+          <span className="text-lavender">“</span>{prompt}<span className="text-lavender">”</span>
+        </p>
         {myAnswer ? (
-          <p className="mt-4 text-sm text-fg">You: {myAnswer}</p>
+          <div className="midnight-answer-box mt-5">
+            <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-lavender uppercase">Your answer</p>
+            <p className="mt-2 text-sm leading-relaxed text-fg">{myAnswer}</p>
+          </div>
         ) : (
-          <form onSubmit={submitAnswer} className="mt-4 space-y-2">
+          <form onSubmit={submitAnswer} className="mt-5 space-y-3">
             <textarea
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               rows={3}
               placeholder="A few words is enough"
-              className="w-full resize-none rounded-xl border border-line bg-raised px-3 py-2 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              className="midnight-answer-input w-full resize-none rounded-2xl px-4 py-4 text-sm text-fg placeholder:text-fg/45 outline-none focus-visible:ring-2 focus-visible:ring-lavender/50"
             />
-            <Button type="submit" size="md" className="w-full" disabled={!answer.trim()}>
-              Save
+            <Button type="submit" size="lg" className="midnight-save-button w-full" disabled={!answer.trim()}>
+              <Check className="size-5" />
+              Save answer
             </Button>
           </form>
         )}
         {theirAnswer && (
-          <p className="mt-3 text-sm text-muted">
-            {partner?.name}: {theirAnswer}
-          </p>
+          <div className="midnight-answer-box mt-4">
+            <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-lavender uppercase">{partner?.name}'s answer</p>
+            <p className="mt-2 text-sm leading-relaxed text-fg">{theirAnswer}</p>
+          </div>
         )}
       </section>
+
+      <details className="midnight-accordion">
+        <summary>
+          <span className="flex items-center gap-3"><CalendarDays className="size-5 text-gold" /> Past questions &amp; answers</span>
+          <ChevronDown className="midnight-chevron size-5" />
+        </summary>
+        <div className="midnight-accordion-content">
+          {historyDays.length === 0 ? (
+            <p className="text-sm text-fg/60">Your shared memories will gather here as you answer each day.</p>
+          ) : (
+            <div className="space-y-4">
+              {historyDays.map((pastDay) => (
+                <article key={pastDay} className="midnight-history-item">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-gold uppercase">
+                    {new Date(`${pastDay}T00:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
+                  </p>
+                  <p className="mt-2 font-display text-lg leading-snug text-fg">{promptForDay(pastDay)}</p>
+                  {(answers[pastDay] ?? []).map((item) => (
+                    <p key={item.from} className="mt-2 text-sm leading-relaxed text-fg/70">
+                      {(item.from === profile.id ? "You" : partner?.name ?? "Them")}: {item.text}
+                    </p>
+                  ))}
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
+
+      <details className="midnight-accordion">
+        <summary>
+          <span className="flex items-center gap-3"><Users className="size-5 text-gold" /> Room members</span>
+          <ChevronDown className="midnight-chevron size-5" />
+        </summary>
+        <div className="midnight-accordion-content space-y-3">
+          <div className="midnight-member-row">
+            <span className="midnight-avatar">{profile.mark}</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-fg">{profile.name}</p>
+              <p className="text-xs text-fg/55">You · Room creator/member</p>
+            </div>
+            <span className="midnight-member-status">Here</span>
+          </div>
+          {partner ? (
+            <div className="midnight-member-row">
+              <span className="midnight-avatar is-partner">{partner.mark}</span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-fg">{partner.name}</p>
+                <p className="text-xs text-fg/55">Your person</p>
+              </div>
+              <span className="midnight-member-status">{together ? "Joined" : "Away"}</span>
+            </div>
+          ) : (
+            <p className="text-sm text-fg/60">Your person will appear here after joining with your room code.</p>
+          )}
+        </div>
+      </details>
+
+      <details className="midnight-accordion">
+        <summary>
+          <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> Room settings</span>
+          <ChevronDown className="midnight-chevron size-5" />
+        </summary>
+        <div className="midnight-accordion-content">
+          <div className="midnight-setting-row">
+            <span className="text-sm text-fg">Room code</span>
+            <span className="font-mono text-sm tracking-[0.16em] text-gold">{code}</span>
+          </div>
+          <div className="midnight-setting-row">
+            <span className="text-sm text-fg">Room style</span>
+            <span className="text-sm text-fg/60">Private · for two</span>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-fg/50">Your room stays personal. There is no public feed or advertising.</p>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Leave this room? Your room data on this device will be cleared.")) onLeave();
+            }}
+            className="midnight-leave-action mt-4 w-full rounded-xl px-4 py-3 text-sm font-semibold"
+          >
+            Leave this room
+          </button>
+        </div>
+      </details>
     </div>
   );
 }
