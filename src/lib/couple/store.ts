@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { makePairCode, newId } from "./prompts";
+import { DEFAULT_QUESTION_PREFERENCES, makePairCode, newId, type QuestionPreferences } from "./prompts";
 
 export type Profile = {
   id: string;
   name: string;
   mark: string;
+  questionPreferences?: QuestionPreferences;
 };
 
 export type ChatMsg = {
@@ -80,6 +81,7 @@ type CoupleState = {
   bucketList: BucketListItem[];
   challengeCompletions: Record<string, string[]>;
   setProfile: (name: string) => void;
+  setQuestionPreferences: (preferences: Partial<QuestionPreferences>) => void;
   startPair: () => string;
   joinPair: (code: string) => void;
   setPartner: (p: Profile) => void;
@@ -127,8 +129,19 @@ export const useCouple = create<CoupleState>()(
       setProfile: (name) => {
         const existing = get().profile;
         const id = existing?.id ?? `u-${newId()}`;
-        set({ profile: { id, name: name.trim().slice(0, 32), mark: initials(name) } });
+        set({ profile: { id, name: name.trim().slice(0, 32), mark: initials(name), questionPreferences: existing?.questionPreferences ?? { ...DEFAULT_QUESTION_PREFERENCES } } });
       },
+      setQuestionPreferences: (preferences) =>
+        set((s) => s.profile ? {
+          profile: {
+            ...s.profile,
+            questionPreferences: {
+              ...DEFAULT_QUESTION_PREFERENCES,
+              ...s.profile.questionPreferences,
+              ...preferences,
+            },
+          },
+        } : s),
       startPair: () => {
         const code = makePairCode();
         set({
