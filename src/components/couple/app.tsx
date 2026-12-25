@@ -217,7 +217,12 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
       </div>
     </section>
   );
-  if (compact) return guide;
+  if (compact) return (
+    <details className="pair-install-disclosure romantic-fold">
+      <summary><Smartphone size={18} aria-hidden="true" /> Keep it on the phone <ChevronDown size={16} aria-hidden="true" /></summary>
+      {guide}
+    </details>
+  );
   return (
     <details className="romantic-fold romantic-fold--install">
       <summary><Smartphone size={18}/>Add to Home Screen<ChevronDown size={16}/></summary>
