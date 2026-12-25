@@ -221,7 +221,7 @@ function Landing() {
     <main className="dusk">
       <div className="arrival">
         <header>
-          <div className="duet" aria-hidden="true"><i /><i /></div>
+          <div className="duet" aria-hidden="true"><img className="duet-mark" src="/atelier/duet-rings.webp" alt="" width="420" height="267" /></div>
           <p className="eyebrow">💞 Private, for two</p>
           <h1>Saheilaidum</h1>
           <p className="intro">A little world for two hearts. Share daily moments, keep your streak glowing, and save the memories that feel like yours. ✨</p>

@@ -1825,3 +1825,37 @@
 .interior-form-card input:not([type=file]),.interior-form-card select,.interior-form-card textarea {
   font-weight:400;
 }
+
+/* Owner-supplied signature: luminous interlocked rings on the welcome hero.
+   Decorative only. Brand text and every onboarding control remain unchanged. */
+.arrival header > .duet {
+  display:block;
+  float:none;
+  position:absolute;
+  right:20px;
+  top:18px;
+  width:clamp(94px,11vw,146px);
+  margin:0;
+  pointer-events:none;
+}
+.arrival .duet-mark {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  mask-image:radial-gradient(ellipse,#000 54%,#000 68%,transparent 85%);
+  mix-blend-mode:screen;
+}
+.arrival header > .eyebrow {padding-right:94px;}
+@media(min-width:801px) {
+  .arrival header > .duet {top:20px;right:25px;}
+  .arrival header > .eyebrow {margin-top:22px;padding-right:115px;}
+}
+@media(max-width:520px) {
+  .arrival header > .duet {top:10px;right:17px;width:101px;}
+  .arrival header > .eyebrow {padding-right:86px;}
+}
+@media(max-width:360px) {
+  .arrival header > .duet {width:82px;right:12px;top:9px;}
+  .arrival header > .eyebrow {padding-right:70px;}
+}
