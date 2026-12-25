@@ -325,7 +325,7 @@ function MemoryGarden({ profile, send }: { profile: Profile; send: (data: Wire) 
 
   return (
     <>
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card interior-memory-form interior-form-card rounded-3xl p-5">
         <div className="flex items-center gap-2"><Camera className="size-5 text-gold" /><p className="midnight-card-label">Plant a memory 🌱</p></div>
         <form onSubmit={saveMemory} className="mt-3 space-y-3">
           <label className="block text-xs font-semibold text-fg/70">Memory title
@@ -350,7 +350,7 @@ function MemoryGarden({ profile, send }: { profile: Profile; send: (data: Wire) 
       <section className="space-y-3">
         <div className="flex items-center justify-between"><p className="midnight-card-label">Your memory garden 🌷</p><span className="text-xs text-fg/45">{memories.length}/30</span></div>
         {memories.length === 0 ? (
-          <div className="midnight-card rounded-3xl p-6 text-center">
+          <div className="interior-empty-state midnight-card rounded-3xl p-6 text-center">
             <Heart className="mx-auto size-7 text-lavender" />
             <p className="mt-3 font-display text-xl text-fg">A garden waiting to grow</p>
             <p className="mt-1 text-sm text-fg/55">Save your first small moment together.</p>
@@ -400,7 +400,7 @@ function OpenWhenLetters({ profile, partner, send }: { profile: Profile; partner
 
   return (
     <>
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card interior-letter-form interior-form-card rounded-3xl p-5">
         <div className="flex items-center gap-2"><Mail className="size-5 text-gold" /><p className="midnight-card-label">Write an “Open When” letter 💌</p></div>
         <p className="mt-2 text-sm leading-relaxed text-fg/60">Leave words for a moment when your person might need them.</p>
         <form onSubmit={createLetter} className="mt-4 space-y-3">
@@ -422,7 +422,7 @@ function OpenWhenLetters({ profile, partner, send }: { profile: Profile; partner
       <section className="space-y-3">
         <p className="midnight-card-label">Letters waiting for you 💗</p>
         {letters.length === 0 ? (
-          <div className="midnight-card rounded-3xl p-5 text-center">
+          <div className="interior-empty-state midnight-card rounded-3xl p-5 text-center">
             <Mail className="mx-auto size-7 text-lavender" />
             <p className="mt-2 font-display text-xl text-fg">No letters sealed yet</p>
             <p className="mt-1 text-sm text-fg/55">Write the first one for a future moment.</p>
@@ -520,7 +520,7 @@ function SharedPlans({ profile, partner, send }: { profile: Profile; partner: Pr
 
   return (
     <>
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card interior-countdown-form interior-form-card rounded-3xl p-5">
         <div className="flex items-center gap-2"><CalendarDays className="size-5 text-gold" /><p className="midnight-card-label">Our special countdowns ⏳</p></div>
         <form onSubmit={saveCountdown} className="mt-4 grid grid-cols-1 gap-3">
           <label className="block text-xs font-semibold text-fg/70">What are we looking forward to?
@@ -549,7 +549,7 @@ function SharedPlans({ profile, partner, send }: { profile: Profile; partner: Pr
         </div>
       </section>
 
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card interior-date-card interior-small-card rounded-3xl p-5">
         <div className="flex items-center gap-2"><Compass className="size-5 text-gold" /><p className="midnight-card-label">Date night generator 🕯️</p></div>
         <p className="mt-2 text-sm leading-relaxed text-fg/60">A fresh idea for a call, a quiet evening or your next day together.</p>
         {dateIdea && <p className="mt-4 rounded-2xl border border-lavender/30 bg-lavender/10 p-4 font-display text-xl leading-snug text-fg">“{dateIdea}”</p>}
@@ -559,7 +559,7 @@ function SharedPlans({ profile, partner, send }: { profile: Profile; partner: Pr
         </div>
       </section>
 
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card interior-bucket-card interior-small-card rounded-3xl p-5">
         <p className="midnight-card-label">Our little bucket list 🌠</p>
         <form onSubmit={saveBucketItem} className="mt-3 flex gap-2">
           <input value={bucketText} onChange={(e) => setBucketText(e.target.value)} maxLength={120} placeholder="One day, let's…" className="min-w-0 flex-1 rounded-xl border border-line-strong bg-[#031d1b]/75 px-3 py-3 text-sm text-fg placeholder:text-fg/40 outline-none focus:border-lavender/70" />
@@ -578,7 +578,7 @@ function SharedPlans({ profile, partner, send }: { profile: Profile; partner: Pr
         </div>
       </section>
 
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card interior-quiz-card interior-small-card rounded-3xl p-5">
         <div className="flex items-center gap-2"><Sparkles className="size-5 text-gold" /><p className="midnight-card-label">Two-person quiz 💬</p></div>
         <p className="mt-2 text-sm text-fg/60">Choose a question and take turns answering it in chat.</p>
         {quiz && <p className="mt-3 font-display text-xl leading-snug text-fg">“{quiz}”</p>}

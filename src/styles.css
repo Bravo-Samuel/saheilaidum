@@ -1561,3 +1561,267 @@
   .luminous-surprise > div:first-child,.luminous-surprise > p.text-sm,.luminous-surprise > button,.luminous-challenge > p.font-display {max-width:calc(100% - 48px);}
   .luminous-surprise > button {width:calc(100% - 48px);}
 }
+
+/* Luminous Interior — reference-based Chat, Notes, Memories, Letters, Plans.
+   Shared UI identity; all actual form handlers and data remain unchanged. */
+.interior-chat {
+  margin-top: 4px;
+  min-height: 300px;
+  display:flex;
+  flex-direction:column;
+}
+.interior-chat-messages {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  padding:7px 0 4px;
+  min-height:220px;
+  gap:6px;
+}
+.interior-chat-messages:has(.interior-chat-empty) {
+  justify-content:center;
+}
+.interior-chat-empty {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:16px 23px;
+  gap:7px;
+  margin:auto 0;
+}
+.interior-chat-art {
+  width:min(47%,165px);
+  height:auto;
+  margin-bottom:1px;
+  mask-image:radial-gradient(ellipse,#000 51%,#000 64%,transparent 76%);
+}
+.interior-chat-empty h2 {
+  color:#fff0d6;
+  font-family:var(--font-display);
+  font-size:clamp(1.42rem,5.8vw,1.95rem);
+  line-height:1.15;
+  text-shadow:0 2px 10px #00160e9e;
+}
+.interior-chat-empty p {
+  color:#f4f0e6;
+  font-size:.86rem;
+  line-height:1.35;
+  max-width:28ch;
+}
+.interior-chat-empty::before,.interior-chat-empty::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  bottom:43px;
+  left:5%;
+  width:40px;height:48px;
+  background:url('/atelier/gold-laurel.webp') center/contain no-repeat;
+  mix-blend-mode:screen;
+  mask-image:radial-gradient(ellipse,#000 52%,transparent 79%);
+  pointer-events:none;
+}
+.interior-chat-empty::after {left:auto;right:5%;transform:scaleX(-1);}
+.interior-heart-divider {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:66%;
+  gap:7px;
+  margin-top:2px;
+  color:#f8d57d;
+}
+.interior-heart-divider::before,.interior-heart-divider::after {
+  content:"";
+  height:1px;flex:1;
+  background:linear-gradient(90deg,transparent,#f5d67f);
+  box-shadow:0 0 6px #f5d67f65;
+}
+.interior-heart-divider::after {transform:scaleX(-1);}
+.interior-chat-composer {
+  border:1.3px solid #f3d17f;
+  border-radius:999px;
+  padding:4px;
+  background:radial-gradient(ellipse at center top,#e5c16e25,transparent 42%),linear-gradient(135deg,#09513d,#032b22);
+  box-shadow:0 0 9px #ecd17d38,inset 0 1px 4px #ffe2a64d;
+  min-height:52px;
+  align-items:center;
+  gap:5px;
+}
+.interior-chat-field {
+  min-height:42px;
+  border:1px solid #add0a755;
+  border-radius:999px;
+  padding:0 8px;
+  color:#f4dc9d;
+  background:#052b23;
+}
+.interior-chat-field input {
+  height:40px;
+  padding:0 4px;
+  background:transparent;
+  border:0;
+  color:#fff7e8;
+}
+.interior-chat-field input::placeholder {color:#bccbbe;}
+.interior-chat-send {
+  width:44px;height:44px;border-radius:999px;
+  background:linear-gradient(145deg,#cca0e8,#7950a5);
+  color:white;
+  border:1px solid #f4d8fba4;
+  box-shadow:inset 0 1px 4px #f8ddff73;
+}
+.interior-chat-send:disabled {opacity:.55;}
+.interior-chat-messages > div > div {
+  overflow-wrap:anywhere;
+  border:1px solid #acd3a35c;
+  border-radius:15px;
+}
+.interior-chat-messages > div.justify-end > div { background:linear-gradient(145deg,#d8b7ed,#b99bd8);color:#251932; }
+.midnight-container:has(.interior-chat) .midnight-nav-item {
+  flex-direction:column;gap:2px;min-height:48px;height:48px;
+}
+.midnight-container:has(.interior-chat) .midnight-nav-item svg { width:18px;height:18px; }
+.midnight-container:has(.interior-chat) .midnight-room-header {border-bottom:1px solid #cfbd7452;}
+.midnight-container:has(.interior-chat) .midnight-room-header::after {
+  background:linear-gradient(0deg,#0624209a,transparent 36%);
+}
+
+/* Match the gold-framed, compact section forms in the four-panel reference. */
+.luminous-together .interior-form-card,.luminous-together .interior-small-card,
+.interior-notes-form,.interior-empty-state {
+  border-color:#efd087a8;
+  border-radius:17px;
+  background:radial-gradient(ellipse at 50% -20%,#eed28435,transparent 45%),
+             radial-gradient(ellipse at 50% 115%,#e2b95327,transparent 40%),
+             linear-gradient(140deg,#0a4b36,#032b22 69%,#063b2a);
+  box-shadow:inset 0 1px 3px #ffdf9a3b,0 0 9px #eed18023,0 4px 12px #001a10a0;
+}
+.luminous-together .interior-form-card {
+  isolation:isolate;
+  padding:10px 11px;
+}
+.interior-memory-form::after,.interior-letter-form::after,.interior-countdown-form::after {
+  position:absolute;
+  content:"";
+  pointer-events:none;
+  z-index:-1;
+  top:6px;right:7px;
+  width:55px;height:47px;
+  background:url('/atelier/memory-photos.webp') center/contain no-repeat;
+  mask-image:radial-gradient(ellipse,#000 50%,transparent 80%);
+}
+.interior-letter-form::after {background-image:url('/atelier/open-letter.webp');}
+.interior-countdown-form::after {background-image:url('/atelier/countdown-calendar.webp');}
+.interior-form-card > div:first-child {max-width:calc(100% - 51px);}
+.interior-form-card > form {margin-top:7px;}
+.interior-form-card > p.text-sm {max-width:calc(100% - 48px);margin-top:4px;}
+.interior-form-card form > label {
+  color:#f9f3e6;
+  font-size:.77rem;
+  line-height:1.2;
+  font-weight:600;
+}
+.interior-form-card input:not([type=file]),.interior-form-card select,.interior-form-card textarea,
+.interior-bucket-card input {
+  border:1px solid #a1cda39c;
+  border-radius:14px;
+  background:#032a21;
+  color:#fcf8ea;
+  font-size:.84rem;
+  box-shadow:inset 0 1px 3px #011b1544;
+  padding:7px 11px;
+}
+.interior-form-card input:not([type=file]),.interior-form-card select,.interior-bucket-card input {
+  min-height:44px;height:44px;
+  margin-top:4px;
+  border-radius:999px;
+}
+.interior-form-card textarea {
+  min-height:55px;height:60px;margin-top:4px;
+  line-height:1.25;resize:vertical;
+}
+.interior-form-card textarea::placeholder,.interior-form-card input::placeholder,.interior-bucket-card input::placeholder {color:#becebd;}
+.interior-form-card input[type=date] {color-scheme:dark;}
+.interior-memory-form label:first-child{padding-right:48px;}
+.interior-memory-form label:has(input[type=file]) {
+  min-height:44px;
+  border-radius:999px;
+  padding:6px 12px;
+  border-color:#cce0b4af;
+  color:#f1efdc;
+  background:#063629;
+}
+.interior-memory-form label:has(input[type=file]) svg { color:#e9d080; }
+.interior-form-card form > :not(:last-child) { margin-bottom:6px; }
+.interior-form-card form > p {font-size:.72rem;line-height:1.25;color:#e5efdf;}
+.interior-form-card form .midnight-save-button {min-height:44px;height:44px;}
+.interior-form-card form {gap:6px;}
+.interior-empty-state {
+  position:relative;
+  isolation:isolate;
+  padding:13px 28px !important;
+  color:#f9efda;
+}
+.interior-empty-state:before,.interior-empty-state:after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  bottom:8px;left:8px;
+  width:33px;height:40px;
+  background:url('/atelier/gold-laurel.webp') center/contain no-repeat;
+  mask-image:radial-gradient(ellipse,#000 48%,transparent 78%);
+  mix-blend-mode:screen;
+}
+.interior-empty-state:after {left:auto;right:8px;transform:scaleX(-1);}
+.interior-empty-state > p.font-display {font-size:1.12rem;margin-top:4px;color:#fff1d6;}
+.interior-empty-state > p:last-child {font-size:.79rem;color:#e1ebdf;line-height:1.3;}
+.interior-empty-state svg {width:21px;height:21px;color:#efca78;}
+.interior-countdown-form form > label:first-child {padding-right:45px;}
+.interior-countdown-form form+div,.interior-bucket-card form+div {margin-top:6px;}
+.interior-countdown-form form+div > p,.interior-bucket-card form+div > p {
+  font-size:.75rem;
+  line-height:1.23;
+  color:#e6eee0;
+}
+.interior-small-card {padding:9px 11px !important;}
+.interior-small-card > p.text-sm {margin-top:3px;font-size:.79rem;line-height:1.24;}
+.interior-date-card > div.grid {margin-top:7px;gap:6px;}
+.interior-date-card > div.grid button {height:44px;min-height:44px;border-radius:999px;font-size:.8rem;}
+.interior-date-card > div.grid button:first-child {border-color:#c0dca7a8;color:#f7f3e7;}
+.interior-bucket-card form {margin-top:7px;gap:6px;align-items:center;}
+.interior-bucket-card input {margin:0;min-width:0;}
+.interior-bucket-card button[aria-label="Add bucket list item"] {
+  width:44px;height:44px;min-height:44px;border-radius:99px!important;padding:0;
+}
+.interior-quiz-card > button {margin-top:7px;border-radius:999px;border-color:#e8ca83;min-height:44px;height:44px;color:#fdf5e5;font-weight:650;font-size:.82rem;}
+.midnight-container:has(.luminous-together) .midnight-nav-item {flex-direction:row;gap:4px;min-height:44px;height:44px;font-size:.74rem;}
+.midnight-container:has(.luminous-together) .midnight-nav-item svg {width:15px;height:15px;}
+.interior-notes {margin-top:6px;gap:10px;}
+.interior-notes-form {padding:13px;}
+.interior-notes-form label {display:flex;align-items:center;gap:7px;color:#f7eacd;font-weight:650;font-size:.88rem;}
+.interior-notes-form textarea {border-radius:15px;border-color:#a5cda39c;background:#03291f;color:#fff3e5;min-height:60px;}
+.interior-notes-form textarea::placeholder {color:#bccdbd;}
+.interior-notes-form button {min-height:44px;}
+@media(max-width:360px) {
+  .interior-chat-empty {padding-inline:16px;}
+  .interior-chat-empty::before,.interior-chat-empty::after {width:29px;height:39px;left:2%;}
+  .interior-chat-empty::after {left:auto;right:2%;}
+  .midnight-container:has(.luminous-together) .midnight-nav-item {gap:3px;font-size:.68rem;}
+  .midnight-container:has(.luminous-together) .midnight-nav-item svg {width:14px;height:14px;}
+  .interior-form-card form > label:first-child {padding-right:31px;}
+}
+/* Final reference pass: warm gold light on each separate Together card,
+   without adding layout boxes or increasing the tap targets. */
+.luminous-together .midnight-card:is(.interior-form-card,.interior-small-card,.luminous-surprise,.luminous-challenge,.luminous-question) {
+  border:1.25px solid #efcc78;
+  background:radial-gradient(ellipse at 50% -18%,#ffe9a43d,transparent 43%),
+             radial-gradient(ellipse at 50% 114%,#e5c16431,transparent 40%),
+             linear-gradient(140deg,#0a4c38,#032b22 72%,#073b29);
+  box-shadow:inset 0 1px 5px #ffe3a451, inset 0 -1px 5px #e5be5c2e,0 0 8px #f8d07720,0 3px 9px #001b1277;
+}
+.interior-form-card input:not([type=file]),.interior-form-card select,.interior-form-card textarea {
+  font-weight:400;
+}

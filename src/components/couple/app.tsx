@@ -21,6 +21,7 @@ import {
   CirclePlus,
   Link2,
   ExternalLink,
+  Smile,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -769,12 +770,15 @@ function ChatTab({
   }
 
   return (
-    <div className="mt-6 flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto pr-1">
+    <div className="interior-chat mt-6 flex min-h-0 flex-1 flex-col">
+      <div className="interior-chat-messages flex-1 space-y-3 overflow-y-auto pr-1">
         {messages.length === 0 && (
-          <p className="pt-10 text-center text-sm text-muted">
-            No messages yet. This thread lives on your two devices — not on a public server.
-          </p>
+          <section className="interior-chat-empty text-center">
+            <img src="/atelier/chat-bubbles.webp" alt="" className="interior-chat-art" />
+            <h2>No messages yet</h2>
+            <p>This thread lives on your two devices — not on a public server.</p>
+            <div className="interior-heart-divider" aria-hidden="true"><Heart className="size-5" /></div>
+          </section>
         )}
         {messages.map((m) => {
           const mine = m.from === profile.id;
@@ -792,14 +796,18 @@ function ChatTab({
           );
         })}
       </div>
-      <form onSubmit={submit} className="mt-3 flex gap-2">
-        <input
+      <form onSubmit={submit} className="interior-chat-composer mt-3 flex gap-2">
+        <div className="interior-chat-field flex min-w-0 flex-1 items-center gap-2">
+          <Smile className="size-5 shrink-0 text-gold" aria-hidden="true" />
+          <input
+          aria-label="Write to them"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Write to them"
+          placeholder="Write to them…"
           className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         />
-        <Button type="submit" size="icon" className="shrink-0" disabled={!text.trim()} aria-label="Send">
+        </div>
+        <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim()} aria-label="Send">
           <Send className="size-4" />
         </Button>
       </form>
@@ -829,10 +837,10 @@ function NotesTab({
   }
 
   return (
-    <div className="mt-6 flex flex-1 flex-col gap-4">
-      <form onSubmit={submit} className="space-y-2">
+    <div className="interior-notes mt-6 flex flex-1 flex-col gap-4">
+      <form onSubmit={submit} className="interior-notes-form midnight-card space-y-2">
         <label className="text-xs font-medium text-muted" htmlFor="note">
-          Leave a note
+          <BookOpen className="size-4 text-gold" aria-hidden="true" /> Leave a note
         </label>
         <textarea
           id="note"
@@ -842,12 +850,12 @@ function NotesTab({
           placeholder="Something they can find later"
           className="w-full resize-none rounded-xl border border-line bg-raised px-3 py-2 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         />
-        <Button type="submit" size="md" className="w-full" disabled={!text.trim()}>
+        <Button type="submit" size="md" className="midnight-save-button w-full" disabled={!text.trim()}>
           Pin note
         </Button>
       </form>
       <ul className="space-y-3">
-        {notes.length === 0 && <p className="text-sm text-muted">Notes you both pin stay in this room.</p>}
+        {notes.length === 0 && <li className="interior-empty-state midnight-card text-center"><BookOpen className="mx-auto size-6 text-gold" aria-hidden="true" /><p className="mt-2 font-display text-xl">No notes pinned yet</p><p className="mt-1 text-sm text-muted">Notes you both pin stay in this room.</p></li>}
         {notes.map((n) => (
           <li key={n.id} className="rounded-2xl border border-line bg-surface p-4">
             <p className="text-sm text-fg">{n.text}</p>
