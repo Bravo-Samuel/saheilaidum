@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { RoomAccess } from "./room-code";
-import { deriveRoomKey, encryptPacket, decryptPacket, type RoomPublicKey, type EncryptedPacket } from "./room-crypto";
+import { deriveRoomKey, encryptPacket, decryptPacket, roomSafetyCode, type RoomPublicKey, type EncryptedPacket } from "./room-crypto";
 type Peer={id:string;name:string;publicKey:RoomPublicKey};
 type Status="connecting"|"online"|"unavailable"|"denied";
 type Inbox={id:number;from:string;kind:"packet";payload:EncryptedPacket};
@@ -9,6 +9,17 @@ export function useRoomRelay(access:RoomAccess,onData:(peer:string,data:unknown)
   const [peer,setPeer]=useState<Peer|null>(null);
   const ready=useRef<{peer:Peer;key:CryptoKey}|null>(null);
   const [keyReady,setKeyReady]=useState(false);
+  const [safetyCode,setSafetyCode]=useState("");
+  const [verified,setVerified]=useState(false);
+  const verifyRef=useRef(false);
+  const safetyRef=useRef("");
+  const verificationKey=`sahei-room-verified:${access.code}:${access.memberId}`;
+  const confirmPartner=useCallback(()=>{
+    const fingerprint=safetyRef.current;
+    if(stopped.current || !fingerprint || !ready.current)return;
+    try { localStorage.setItem(verificationKey,fingerprint); verifyRef.current=true; setVerified(true); }
+    catch { onErrorRef.current("Verification could not be saved. Check your device storage."); }
+  },[verificationKey]);
   const listener=useRef(onData);listener.current=onData;
   const onErrorRef=useRef(onError);onErrorRef.current=onError;
   const stopped=useRef(false);
@@ -18,6 +29,7 @@ export function useRoomRelay(access:RoomAccess,onData:(peer:string,data:unknown)
   useEffect(()=>{
     let closed=false, timer:ReturnType<typeof setTimeout>|undefined, abort:AbortController|undefined;
     stopped.current=false;
+    verifyRef.current=false;setVerified(false);setSafetyCode("");safetyRef.current="";
     let cursor=Number(localStorage.getItem(cursorKey)??0)||0;
     async function poll(){
       if(closed)return;
@@ -44,14 +56,20 @@ export function useRoomRelay(access:RoomAccess,onData:(peer:string,data:unknown)
             localStorage.setItem(pinKey,pin);
             const key=await deriveRoomKey(access.privateKey,other.publicKey,access.code,access.memberId,other.id);
             if(closed)return;
+            const mine=access.privateKey;
+            if(!mine.x || !mine.y)throw Error("missing local public key");
+            const fingerprint=await roomSafetyCode(access.code,{id:access.memberId,key:{kty:"EC",crv:"P-256",x:mine.x,y:mine.y}},{id:other.id,key:other.publicKey});
+            if(closed)return;
             ready.current={peer:other,key};
+            safetyRef.current=fingerprint;setSafetyCode(fingerprint);
+            verifyRef.current=localStorage.getItem(verificationKey)===fingerprint;setVerified(verifyRef.current);
           }
           lastSignal.current=Date.now();setPeer(other);setKeyReady(true);
         }else{setPeer(null);setKeyReady(false);}
         setStatus("online");
         for(const packet of reply.signals){
           if(closed)return;
-          if(!ready.current || packet.from!==ready.current.peer.id) break;
+          if(!ready.current || !verifyRef.current || !peers.length || packet.from!==ready.current.peer.id) break;
           try{
             const data=await decryptPacket(ready.current.key,access.code,packet.from,access.memberId,packet.payload);
             if(closed)return;listener.current(packet.from,data);
@@ -63,10 +81,10 @@ export function useRoomRelay(access:RoomAccess,onData:(peer:string,data:unknown)
     }
     void poll();
     return ()=>{closed=true;stopped.current=true;abort?.abort();if(timer)clearTimeout(timer);ready.current=null;};
-  },[access.code,access.memberId,access.token,cursorKey]);
-  const send=useCallback(async(data:unknown,peerId:string)=>{
+  },[access.code,access.memberId,access.token,cursorKey,verificationKey]);
+  const send=useCallback(async(data:unknown,peerId:string,quiet=false)=>{
     const current=ready.current;
-    if(stopped.current || !current || current.peer.id!==peerId || Date.now()-lastSignal.current>15000){onErrorRef.current("Partner is not connected. This item was saved only on your device.");return false;}
+    if(stopped.current || !verifyRef.current || !current || current.peer.id!==peerId || Date.now()-lastSignal.current>15000){if(!quiet)onErrorRef.current("Partner is not connected. This item was saved only on your device.");return false;}
     try {
       const payload=await encryptPacket(current.key,access.code,access.memberId,peerId,data);
       const body=JSON.stringify({op:"signal",room:access.code,from:access.memberId,to:peerId,kind:"packet",payload});
@@ -80,7 +98,7 @@ export function useRoomRelay(access:RoomAccess,onData:(peer:string,data:unknown)
         }catch{/* retry the same encrypted packet, deduplicated by nonce */}
       }
     }catch{/* fail visibly rather than claiming delivery */}
-    onErrorRef.current("Could not relay this item. It was saved only on your device.");return false;
+    if(!quiet)onErrorRef.current("Could not relay this item. It was saved only on your device.");return false;
   },[access.code,access.memberId]);
-  return {status,peer,keyReady,send};
+  return {status,peer,keyReady,safetyCode,verified,confirmPartner,send};
 }

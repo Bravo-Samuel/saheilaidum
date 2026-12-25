@@ -37,28 +37,39 @@ export const ROOM_SCHEMA_SQL = [
   )`,
 ];
 
+export type RoomSchema = "sahei_room_private" | "sahei_room_prod_private";
+type RoomSql = Pick<Sql,"query">;
+
+export function roomSchemaForRuntime(schema:string|undefined,vercelEnv:string|undefined):RoomSchema|null {
+  const selected=schema?.trim();
+  if(vercelEnv==="production")return selected==="sahei_room_prod_private"?selected:null;
+  if(!selected || selected==="sahei_room_private")return "sahei_room_private";
+  return selected==="sahei_room_prod_private"?selected:null;
+}
+
 type Membership = { owner_id:string; owner_name:string; partner_id:string|null; partner_name:string|null; owner_online:boolean; partner_online:boolean; owner_key:unknown; partner_key:unknown };
 /** All workers share the supplied SQL store. No process-local membership or signals. */
-export function createRoomMembershipHandler(getSql: () => Promise<Sql>, initializeSchema = true) {
+export function createRoomMembershipHandler(getSql: () => Promise<Sql>, initializeSchema = true, schema:RoomSchema="sahei_room_private") {
+  if(schema!=="sahei_room_private"&&schema!=="sahei_room_prod_private")throw Error("invalid private room schema");
   let initialized: Promise<void> | undefined;
   async function db() {
-    const sql = await getSql();
+    const underlying=await getSql();
+    // Only application-authored SQL templates are rewritten; user values stay bound.
+    const sql:RoomSql={query:<T>(statement:string,params?:unknown[])=>underlying.query<T>(statement.replaceAll("sahei_room_private",schema),params)};
     if (!initializeSchema) return sql;
     initialized ??= (async () => { for (const statement of ROOM_SCHEMA_SQL) await sql.query(statement); })().catch(e => { initialized = undefined; throw e; });
     await initialized;
     return sql;
   }
-  async function allowAttempt(sql: Sql, request: Request) {
-    // Hosted Vercel replaces this header. Local synthetic tests use one shared bucket.
-    const source = process.env.VERCEL === "1" ? (request.headers.get("x-vercel-forwarded-for") || "unknown").slice(0,128) : "local";
-    const bucket = hash(source);
+  async function allowRate(sql:RoomSql, source:string, limit:number) {
+    const bucket=hash(source);
     const [row] = await sql.query<{hits:number}>(`INSERT INTO sahei_room_private.sahei_invite_rate_v2 AS rate(bucket,hits) VALUES($1,1)
       ON CONFLICT(bucket) DO UPDATE SET
       hits=CASE WHEN rate.window_start < now()-interval '1 minute' THEN 1 ELSE rate.hits+1 END,
       window_start=CASE WHEN rate.window_start < now()-interval '1 minute' THEN now() ELSE rate.window_start END RETURNING hits`,[bucket]);
-    return !!row && row.hits <= 12;
+    return !!row && row.hits <= limit;
   }
-  async function membership(sql: Sql, room: string, id: string, secret: string, touch: boolean) {
+  async function membership(sql: RoomSql, room: string, id: string, secret: string, touch: boolean) {
     const h = hash(secret);
     const condition = "code=$1 AND NOT closed AND ((owner_id=$2 AND owner_hash=$3) OR (partner_id=$2 AND partner_hash=$3))";
     const fields = "owner_id,owner_name,owner_key,partner_id,partner_name,partner_key, owner_seen > now()-interval '35 seconds' AS owner_online, COALESCE(partner_seen > now()-interval '35 seconds',false) AS partner_online";
@@ -72,15 +83,25 @@ export function createRoomMembershipHandler(getSql: () => Promise<Sql>, initiali
         // Same-origin browser use; don't permit cross-origin authenticated mutations.
         const origin = request.headers.get("origin");
         if (origin && origin !== url.origin) return json({error:"invalid origin"},403);
-        const raw = await request.text();
-        if (raw.length > 120000) return json({error:"request too large"},413);
+        if(Number(request.headers.get("content-length")||0)>120000)return json({error:"request too large"},413);
+        // Bound bytes even for requests that omit or falsify Content-Length.
+        const reader=request.body?.getReader();
+        const decoder=new TextDecoder();let raw="",bytes=0;
+        if(reader){
+          try{while(true){const {done,value}=await reader.read();if(done)break;
+            bytes+=value.byteLength;if(bytes>120000){await reader.cancel().catch(()=>{});return json({error:"request too large"},413);}
+            raw+=decoder.decode(value,{stream:true});
+          }raw+=decoder.decode();}finally{reader.releaseLock();}
+        }
         let body: unknown; try { body=JSON.parse(raw); } catch { return json({error:"invalid JSON"},400); }
         const parsed = post.safeParse(body);
         if (!parsed.success) return json({error:"invalid request"},400);
         const op=parsed.data;
         const sql=await db();
         if (op.op==="create" || op.op==="join") {
-          if (!await allowAttempt(sql,request)) return json({error:"rate limited"},429);
+          // Per-source and global invite budgets are shared across all serverless workers.
+          const source=process.env.VERCEL==="1"?(request.headers.get("x-vercel-forwarded-for")||"unknown").slice(0,128):"local";
+          if(!await allowRate(sql,"invite:source:"+source,12) || !await allowRate(sql,"invite:global",120))return json({error:"rate limited"},429);
           // Cleanup only expired invitations and temporary signaling. Paired rooms are retained.
           await sql.query("DELETE FROM sahei_room_private.sahei_room_v2 WHERE partner_id IS NULL AND invite_until < now()-interval '1 day'");
           await sql.query("DELETE FROM sahei_room_private.sahei_signal_v2 WHERE created_at < now()-interval '2 minutes'");
@@ -115,10 +136,16 @@ export function createRoomMembershipHandler(getSql: () => Promise<Sql>, initiali
         }
         const peer=member.owner_id===id?member.partner_id:member.owner_id;
         if(!peer || peer!==op.to) return json({error:"recipient not authorized"},403);
-        await sql.query(`INSERT INTO sahei_room_private.sahei_signal_v2(code,from_member,to_member,kind,payload,packet_nonce)
+        // The dedicated rate rows are shared and atomic. Bound sustained encrypted payload volume.
+        if(!await allowRate(sql,"signal:"+op.room+":"+id,120) || !await allowRate(sql,"signal:global",1200))return json({error:"rate limited"},429);
+        const inserted=await sql.query(`INSERT INTO sahei_room_private.sahei_signal_v2(code,from_member,to_member,kind,payload,packet_nonce)
           SELECT code,$2,$3,$4,$5::jsonb,$7 FROM sahei_room_private.sahei_room_v2 WHERE code=$1 AND NOT closed
-          AND ((owner_id=$2 AND owner_hash=$6 AND partner_id=$3) OR (partner_id=$2 AND partner_hash=$6 AND owner_id=$3)) ON CONFLICT(code,from_member,packet_nonce) DO NOTHING`,[op.room,id,peer,op.kind,JSON.stringify(op.payload),hash(secret),op.payload.nonce]);
-        return json({ok:true});
+          AND ((owner_id=$2 AND owner_hash=$6 AND partner_id=$3) OR (partner_id=$2 AND partner_hash=$6 AND owner_id=$3)) ON CONFLICT(code,from_member,packet_nonce) DO NOTHING RETURNING id`,[op.room,id,peer,op.kind,JSON.stringify(op.payload),hash(secret),op.payload.nonce]);
+        if(inserted.length)return json({ok:true});
+        // A retry of an existing packet is idempotent. A closed-room race is not success.
+        const existing=await sql.query(`SELECT s.id FROM sahei_room_private.sahei_signal_v2 s JOIN sahei_room_private.sahei_room_v2 r ON r.code=s.code
+          WHERE s.code=$1 AND s.from_member=$2 AND s.to_member=$3 AND s.packet_nonce=$4 AND NOT r.closed`,[op.room,id,peer,op.payload.nonce]);
+        return existing.length?json({ok:true}):json({error:"room access denied"},403);
       }
       if(request.method!=="GET") return json({error:"method not allowed"},405);
       const query=z.object({room:ID,peer:ID,since:z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).default(0)}).safeParse({room:url.searchParams.get("room"),peer:url.searchParams.get("peer"),since:url.searchParams.get("since")??0});
@@ -129,6 +156,7 @@ export function createRoomMembershipHandler(getSql: () => Promise<Sql>, initiali
       const sql=await db(), {room,peer,since}=query.data;
       const member=await membership(sql,room,peer,secret,true);
       if(!member) return json({error:"room access denied"},403);
+      if(!await allowRate(sql,"poll:"+room+":"+peer,90))return json({error:"rate limited"},429);
       const peers=[{id:peer,name:member.owner_id===peer?member.owner_name:member.partner_name??"",publicKey:member.owner_id===peer?member.owner_key:member.partner_key}];
       const other=member.owner_id===peer?member.partner_id:member.owner_id;
       const online=member.owner_id===peer?member.partner_online:member.owner_online;

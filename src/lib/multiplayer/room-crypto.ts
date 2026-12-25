@@ -32,3 +32,12 @@ export async function decryptPacket(key:CryptoKey,code:string,from:string,to:str
   const data=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(packet.nonce),additionalData:aad(code,from,to)},key,unb64(packet.ciphertext));
   return JSON.parse(dec.decode(data));
 }
+
+/** Compare this fingerprint over a trusted channel, independently of the room service. */
+export async function roomSafetyCode(code:string, a:{id:string;key:RoomPublicKey}, b:{id:string;key:RoomPublicKey}) {
+  const members=[a,b].sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0)
+    .map(({id,key})=>[id,key.kty,key.crv,key.x,key.y]);
+  const digest=await crypto.subtle.digest("SHA-256",enc.encode(JSON.stringify(["saheilaidum-verify-v1",code,members])));
+  const hex=Array.from(new Uint8Array(digest).slice(0,12),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();
+  return hex.match(/.{4}/g)!.join(" ");
+}

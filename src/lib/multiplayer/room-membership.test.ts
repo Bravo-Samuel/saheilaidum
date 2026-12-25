@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import type { Sql } from "../db";
@@ -62,6 +63,14 @@ test("two independent workers use one durable SQL store, not shared process memo
     const reverse=await encryptPacket(bk,c,winner.id,"owner",{text:"reverse"});
     assert.equal((await post(b,{...s,from:winner.id,to:"owner",payload:reverse},winner.token)).status,200);
     assert.deepEqual(await decryptPacket(ak,c,winner.id,"owner",(await poll(a,c,"owner",ta)).body.signals[0].payload),{text:"reverse"});
+    // Limits are durable and enforce across different workers.
+    const signalBucket=createHash("sha256").update("signal:"+c+":owner").digest("hex");
+    await pg.query("UPDATE sahei_room_private.sahei_invite_rate_v2 SET hits=120 WHERE bucket=$1",[signalBucket]);
+    assert.equal((await post(b,s,ta)).status,429);
+    await pg.query("UPDATE sahei_room_private.sahei_invite_rate_v2 SET window_start=now()-interval '2 minutes' WHERE bucket=$1",[signalBucket]);
+    assert.equal((await post(a,s,ta)).status,200);
+    const oversized=await a(new Request(base,{method:"POST",body:"x".repeat(120001)}));
+    assert.equal(oversized.status,413);
     // Simulate stale peer without changing membership: roster recovers on authenticated poll.
     await pg.query("UPDATE sahei_room_private.sahei_room_v2 SET partner_seen=now()-interval '40 seconds' WHERE code=$1",[c]);
     assert.equal((await poll(a,c,"owner",ta)).body.peers.length,1);
@@ -80,4 +89,29 @@ test("two independent workers use one durable SQL store, not shared process memo
     let capped=false;for(let i=0;i<10;i++){const r=await post(b,{op:"join",code:"ZZZZZZ",name:"Wrong",memberId:"wrong",publicKey:partnerKeys.publicKey});if(r.status===429){capped=true;break;}}
     assert.ok(capped);
   } finally {await pg.close();}
+});
+
+test("production schema is an explicit closed choice and isolated from stage", async()=>{
+  const {roomSchemaForRuntime}=await import("./room-membership.server.ts");
+  assert.equal(roomSchemaForRuntime(undefined,"production"),null);
+  assert.equal(roomSchemaForRuntime("sahei_room_private","production"),null);
+  assert.equal(roomSchemaForRuntime("sahei_room_prod_private","production"),"sahei_room_prod_private");
+  assert.equal(roomSchemaForRuntime("sahei_room_prod_private","preview"),"sahei_room_prod_private");
+  assert.equal(roomSchemaForRuntime(undefined,"preview"),"sahei_room_private");
+  assert.equal(roomSchemaForRuntime("public","preview"),null);
+  const pg=new PGlite();await pg.waitReady;
+  const sql={query:async (t:string,p?:unknown[])=>(await pg.query(t,p)).rows} as Sql;
+  try{
+    const stage=createRoomMembershipHandler(async()=>sql,true,"sahei_room_private");
+    const prod=createRoomMembershipHandler(async()=>sql,true,"sahei_room_prod_private");
+    const keys=await makeRoomKeys();
+    const createRequest=()=>new Request("https://synthetic.invalid/api/rtc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"create",memberId:"test-id",name:"Synthetic",publicKey:keys.publicKey})});
+    const a=await stage(createRequest()),b=await prod(createRequest());assert.equal(a.status,201);assert.equal(b.status,201);
+    const sa=await a.json(),sb=await b.json();
+    const req=(code:string,token:string)=>new Request("https://synthetic.invalid/api/rtc?"+new URLSearchParams({room:code,peer:"test-id",since:"0"}),{headers:{authorization:"Bearer "+token}});
+    assert.equal((await prod(req(sa.code,sa.token))).status,403);
+    assert.equal((await stage(req(sb.code,sb.token))).status,403);
+    assert.equal((await prod(req(sb.code,sb.token))).status,200);
+    assert.equal((await stage(req(sa.code,sa.token))).status,200);
+  }finally{await pg.close();}
 });

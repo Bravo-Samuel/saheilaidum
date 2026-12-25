@@ -1,3 +1,4 @@
+import { CHAT_MAX_LENGTH, CHAT_PENDING_LIMIT } from "@/lib/multiplayer/chat-delivery";
 import { createContext, FormEvent, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -411,12 +412,14 @@ function Room({
   peerCount,
   connection,
   send,
+  verification,
 }: {
   profile: Profile;
   code: string;
   connected: boolean;
   peerCount: number;
   connection: RoomConnection;
+  verification?:{code:string;confirm:()=>void};
   send: (data: Wire) => void;
 }) {
   const [tab, setTab] = useState<Tab>("home");
@@ -443,6 +446,7 @@ function Room({
   const statusText: Record<RoomConnection,string> = {
     connecting:"Connecting to room service…",
     waiting:"Waiting for them 🌙",
+    verifying:"Confirm your partner",
     finding:"Partner found · connecting…",
     connected:"Together 💞",
     unavailable:"Connection service unavailable",
@@ -500,7 +504,14 @@ function Room({
 
       {leaveError && <p role="alert" className="mt-2 text-sm text-fg">{leaveError}</p>}
       {connection === "legacy" && <p className="mt-2 text-sm text-muted">Your old room data is saved on this device. It cannot connect to the new service yet. Do not leave if you need to keep your memories.</p>}
-      {connection !== "connected" && connection !== "legacy" && <p className="mt-2 text-sm text-muted">Both phones must stay open until connected. Messages and activities saved while disconnected may remain on this device only.</p>}
+      {verification && <section className="mt-3 rounded-2xl border border-line bg-surface p-3 text-center" aria-label="Partner verification">
+        <p className="text-sm font-semibold text-fg">A little safety check 💚</p>
+        <p className="mt-1 text-xs text-muted">Compare every group with your partner in person or through a trusted separate call. Don’t share it in this room.</p>
+        <p aria-label="Partner safety code" className="my-2 break-words font-mono text-sm tracking-wide text-gold">{verification.code}</p>
+        <Button type="button" onClick={verification.confirm} className="w-full">Codes match</Button>
+        <p className="mt-1 text-xs text-muted">If different, do not continue. Leave and create a new room.</p>
+      </section>}
+      {connection !== "connected" && connection !== "legacy" && connection !== "verifying" && <p className="mt-2 text-sm text-muted">Both phones must stay open until connected. Messages and activities saved while disconnected may remain on this device only.</p>}
       {tab === "home" && (
         <HomeTab
           profile={profile}
@@ -869,6 +880,7 @@ function ChatTab({
   send: (data: Wire) => void;
 }) {
   const messages = useCouple((s) => s.messages);
+  const queueFull=messages.filter(m=>m.from===profile.id&&m.delivery==="pending").length>=CHAT_PENDING_LIMIT;
   const addMessage = useCouple((s) => s.addMessage);
   const [text, setText] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -922,9 +934,9 @@ function ChatTab({
   function submit(e: FormEvent) {
     e.preventDefault();
     const t = text.trim();
-    if (!t || !connected) return;
-    const msg = { id: newId(), from: profile.id, text: t, at: Date.now() };
-    addMessage(msg);
+    if (!t || !connected || queueFull || t.length>CHAT_MAX_LENGTH) return;
+    const msg = { id: newId(), from: profile.id, text: t, at: Date.now(), delivery:"pending" as const };
+    try { addMessage(msg); } catch { return; }
     send({ kind: "chat", msg });
     setText("");
     selection.current = {start:0,end:0};
@@ -939,7 +951,7 @@ function ChatTab({
           <section className="interior-chat-empty text-center">
             <img src="/atelier/chat-bubbles.webp" alt="" className="interior-chat-art" />
             <h2>No messages yet</h2>
-            <p>Messages are relayed in encrypted form during this private connection test.</p>
+            <p>Verify your partner, then send a message. Pending messages retry when you reconnect.</p>
             <div className="interior-heart-divider" aria-hidden="true"><Heart className="size-5" /></div>
           </section>
         )}
@@ -953,12 +965,14 @@ function ChatTab({
                   mine ? "rounded-br-sm bg-accent text-accent-fg" : "rounded-bl-sm bg-raised text-fg",
                 )}
               >
-                {m.text}
+                <span className="break-words">{m.text}</span>
+                {mine && m.delivery && <span className="block text-[0.65rem] opacity-75" aria-label={m.delivery==="delivered"?"Delivered to partner":"Pending delivery"}>{m.delivery==="delivered"?"Delivered ✓":"Pending · retries on reconnect"}</span>}
               </div>
             </div>
           );
         })}
       </div>
+      {queueFull && <p role="status" className="text-xs text-muted">Waiting for earlier messages to deliver. Keep the room open.</p>}
       <div ref={composer} className="couple-chat-tools">
         {emojiOpen && (
           <section id="chat-emoji-picker" className="couple-emoji-picker" aria-label="Couple emoji picker">
@@ -995,6 +1009,7 @@ function ChatTab({
             <input
               ref={chatInput}
               aria-label="Write to them"
+              maxLength={CHAT_MAX_LENGTH}
               value={text}
               onChange={(e) => {setText(e.target.value);selection.current={start:e.target.selectionStart??e.target.value.length,end:e.target.selectionEnd??e.target.value.length};}}
               onSelect={rememberSelection}
@@ -1004,7 +1019,7 @@ function ChatTab({
               className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             />
           </div>
-          <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim() || !connected} aria-label="Send">
+          <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim() || !connected || queueFull || text.length>CHAT_MAX_LENGTH} aria-label="Send">
             <Send className="size-4" />
           </Button>
         </form>

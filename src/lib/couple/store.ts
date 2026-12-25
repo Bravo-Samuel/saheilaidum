@@ -15,6 +15,7 @@ export type ChatMsg = {
   from: string;
   text: string;
   at: number;
+  delivery?: "pending" | "delivered"; // local outgoing chat only
 };
 
 export type LoveNote = ChatMsg;
@@ -87,6 +88,7 @@ type CoupleState = {
   enterRoom: (access: RoomAccess) => void;
   setPartner: (p: Profile) => void;
   addMessage: (m: ChatMsg) => void;
+  acknowledgeChat: (id: string) => void;
   addNote: (m: ChatMsg) => void;
   addCheckin: (day: string, from: string) => void;
   addAnswer: (day: string, from: string, text: string, question?: string) => void;
@@ -170,9 +172,12 @@ export const useCouple = create<CoupleState>()(
       addMessage: (m) =>
         set((s) => {
           if (s.messages.some((x) => x.id === m.id)) return s;
-          const next = [...s.messages, m].sort((a, b) => a.at - b.at).slice(-200);
-          return { messages: next };
+          const all = [...s.messages, m].sort((a, b) => a.at - b.at);
+          const pending=all.filter(x=>x.delivery==="pending");
+          const recent=all.filter(x=>x.delivery!=="pending").slice(-Math.max(1,200-pending.length));
+          return { messages: [...pending,...recent].sort((a,b)=>a.at-b.at) };
         }),
+      acknowledgeChat: (id) => set(s=>({messages:s.messages.map(m=>m.id===id && m.from===s.profile?.id && m.delivery==="pending"?{...m,delivery:"delivered"}:m)})),
       addNote: (m) =>
         set((s) => {
           if (s.notes.some((x) => x.id === m.id)) return s;
