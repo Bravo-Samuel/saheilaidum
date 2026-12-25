@@ -1,6 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { useP2PRoom } from "@/lib/multiplayer/use-p2p-room";
-import { roomIdFromCode, todayKey } from "@/lib/couple/prompts";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { RoomAccess } from "@/lib/multiplayer/room-code";
+import { useRoomRelay } from "@/lib/multiplayer/use-room-relay";
+import { todayKey } from "@/lib/couple/prompts";
 import {
   useCouple,
   type BucketListItem,
@@ -64,100 +65,71 @@ export function applyWire(data: unknown) {
   else if (data.kind === "challenge") s.completeChallenge(data.day, data.from);
 }
 
+export type RoomConnection = "connecting" | "waiting" | "finding" | "connected" | "unavailable" | "denied" | "legacy";
+
+function senderId(data: Wire): string | undefined {
+  switch (data.kind) {
+    case "hello": return data.id;
+    case "chat": case "note": case "love-note": case "surprise": return data.msg?.from;
+    case "letter": return data.letter?.from;
+    case "memory": return data.memory?.from;
+    case "countdown": return data.event?.from;
+    case "bucket": return data.item?.from;
+    default: return data.from;
+  }
+}
+
 export function RoomSession({
-  code,
-  profile,
-  children,
+  code, profile, access, children,
 }: {
   code: string;
   profile: Profile;
-  children: (ctx: {
-    connected: boolean;
-    peerCount: number;
-    send: (data: Wire) => void;
-  }) => ReactNode;
+  access: RoomAccess;
+  children: (ctx: { connected: boolean; peerCount: number; connection: RoomConnection; send: (data: Wire) => void; }) => ReactNode;
 }) {
-  const room = roomIdFromCode(code);
-  const p2p = useP2PRoom({ room, name: profile.name });
-  const { send: sendPeer, onMessage } = p2p;
-  const sendRef = useRef<(data: Wire) => void>(() => {});
-
-  useEffect(() => {
-    const ch = new BroadcastChannel(`saheil-${room}`);
-    const onLocal = (ev: MessageEvent) => applyWire(ev.data);
-    ch.addEventListener("message", onLocal);
-
-    const send = (data: Wire) => {
-      try {
-        ch.postMessage(data);
-      } catch {
-        /* ignore */
+  const partner = useCouple(s => s.partner);
+  const [helloPeer,setHelloPeer]=useState<string|null>(null);
+  const [deliveryError,setDeliveryError]=useState("");
+  const relay = useRoomRelay(access,(peer,data)=>{
+    const state=useCouple.getState();
+    if(state.pairCode!==code || !isWire(data) || senderId(data)!==peer)return;
+    if(data.kind==="hello"){
+      if(!data.profile || data.profile.id!==peer || typeof data.profile.name!=="string" || typeof data.profile.mark!=="string")return;
+      if(state.partner && state.partner.id!==peer)return;
+    }else if(state.partner?.id!==peer)return;
+    try{applyWire(data);}catch{return;}
+    if(data.kind==="hello"){
+      setHelloPeer(peer);
+      const day=todayKey();
+      if(data.day===day && data.receivedFrom!==profile.id){
+        const mine=useCouple.getState().answers[day]?.find(a=>a.from===profile.id);
+        if(mine)void relayRef.current.send({kind:"answer",day,from:profile.id,text:mine.text,question:mine.question},peer);
       }
-      sendPeer(data);
-    };
-    sendRef.current = send;
-
-    const unsub = onMessage((peer, data) => {
-      if (useCouple.getState().pairCode !== code) return;
-      applyWire(data);
-      if (!isWire(data) || data.kind !== "hello") return;
-      // Only repair today's missing answer, directly to the paired peer.
-      const state = useCouple.getState();
-      const day = todayKey();
-      if (data.day !== day || data.receivedFrom === profile.id ||
-          !data.profile || data.profile.id !== data.id || data.id === profile.id ||
-          state.partner?.id !== data.id || state.profile?.id !== profile.id) return;
-      const mine = state.answers[day]?.find((a) => a.from === profile.id);
-      if (mine) sendPeer({ kind: "answer", day, from: profile.id, text: mine.text, question: mine.question }, peer);
-    });
-
-    return () => {
-      ch.removeEventListener("message", onLocal);
-      ch.close();
-      unsub();
-    };
-  }, [sendPeer, onMessage, room, code, profile.id]);
-
-  useEffect(() => {
-    const announce = () => {
-      const state = useCouple.getState();
-      if (state.pairCode !== code) return;
-      const day = todayKey();
-      const receivedFrom = state.answers[day]?.find((a) => a.from === state.partner?.id)?.from;
-      const preferences = profile.questionPreferences;
-      const sharedProfile: Profile = preferences
-        ? {
-            ...profile,
-            questionPreferences: {
-              ...preferences,
-              // Only send an age range when the member has explicitly enabled age-aware questions.
-              ageGroup: preferences.enabled && preferences.ageAware ? preferences.ageGroup : "",
-            },
-          }
-        : profile;
-      sendRef.current({ kind: "hello", id: profile.id, profile: sharedProfile, day, receivedFrom });
-    };
-    announce();
-    const t = window.setInterval(announce, 4000);
-    window.addEventListener("pageshow", announce);
-    document.addEventListener("visibilitychange", announce);
-    return () => {
-      window.clearInterval(t);
-      window.removeEventListener("pageshow", announce);
-      document.removeEventListener("visibilitychange", announce);
-    };
-  }, [profile, code, p2p.peers.length]);
-
-  const connected =
-    p2p.peers.some((p) => p.connectionState === "connected") || p2p.peers.length > 0;
-
-  return (
-    <>
-      {children({
-        connected,
-        peerCount: p2p.peers.length,
-        send: (data) => sendRef.current(data),
-      })}
-    </>
-  );
+    }
+  },setDeliveryError);
+  const relayRef=useRef(relay);relayRef.current=relay;
+  const connected=relay.status==="online" && relay.keyReady && !!relay.peer && relay.peer.id===helloPeer && partner?.id===helloPeer;
+  useEffect(()=>{if(!relay.peer || relay.status!=="online")setHelloPeer(null);},[relay.peer?.id,relay.status]);
+  function send(data:Wire){
+    const current=relayRef.current;
+    const state=useCouple.getState();
+    if(!current.peer || current.status!=="online" || !current.keyReady || state.pairCode!==code)return;
+    if(data.kind!=="hello" && state.partner?.id!==current.peer.id)return;
+    void current.send(data,current.peer.id).then(ok=>{if(ok && data.kind!=="hello")setDeliveryError("");});
+  }
+  useEffect(()=>{
+    function announce(){
+      const state=useCouple.getState();
+      if(state.pairCode!==code)return;
+      const day=todayKey();
+      const preferences=profile.questionPreferences;
+      const sharedProfile:Profile=preferences?{...profile,questionPreferences:{...preferences,ageGroup:preferences.enabled&&preferences.ageAware?preferences.ageGroup:""}}:profile;
+      const receivedFrom=state.answers[day]?.find(a=>a.from===state.partner?.id)?.from;
+      send({kind:"hello",id:profile.id,profile:sharedProfile,day,receivedFrom});
+    }
+    announce();const t=window.setInterval(announce,4000);
+    return ()=>window.clearInterval(t);
+  },[profile,code,relay.peer?.id,relay.keyReady,relay.status]);
+  const connection:RoomConnection=relay.status==="denied"?"denied":connected?"connected":relay.status==="unavailable"?"unavailable":relay.status==="connecting"?"connecting":relay.peer?"finding":"waiting";
+  return <>{deliveryError && <p role="alert" className="mx-auto max-w-[36ch] p-2 text-sm text-fg">{deliveryError}</p>}{children({connected,peerCount:relay.peer?1:0,connection,send})}</>;
 }

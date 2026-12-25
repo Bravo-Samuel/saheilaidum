@@ -33,10 +33,12 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { RoomSession, type Wire } from "@/components/couple/room-session";
+import { RoomSession, type Wire, type RoomConnection } from "@/components/couple/room-session";
 import { TogetherTab } from "@/components/couple/together-tab";
 
 import { DEFAULT_QUESTION_PREFERENCES, newId, promptForDay, promptForProfiles, todayKey, type QuestionPreferences } from "@/lib/couple/prompts";
+import { makeRoomKeys } from "@/lib/multiplayer/room-crypto";
+import { isRoomCode, normalizeRoomCode, roomError, type RoomAccess } from "@/lib/multiplayer/room-code";
 import { streakLength, useCouple, type Profile } from "@/lib/couple/store";
 import { cn } from "@/lib/utils";
 import { COUPLE_EMOJI_GROUPS, COUPLE_EMOJI_SIGNATURES, insertEmojiAtSelection } from "@/lib/couple/emoji-picker";
@@ -59,6 +61,7 @@ export function CoupleApp() {
   }), [skyPaused]);
   const profile = useCouple((s) => s.profile);
   const pairCode = useCouple((s) => s.pairCode);
+  const access = useCouple(s => s.roomAccess);
 
   useEffect(() => setHydrated(true), []);
 
@@ -77,9 +80,9 @@ export function CoupleApp() {
   return (
     <SkyMotionContext.Provider value={skyMotion}>
       {!profile ? <Landing /> : !pairCode ? <PairGate profile={profile} /> : (
-        <RoomSession key={pairCode} code={pairCode} profile={profile}>
+        access?.privateKey && access.memberId === profile.id && access.code === pairCode ? <RoomSession key={pairCode} code={pairCode} profile={profile} access={access}>
           {(ctx) => <Room profile={profile} code={pairCode} {...ctx} />}
-        </RoomSession>
+        </RoomSession> : <Room profile={profile} code={pairCode} connected={false} peerCount={0} connection="legacy" send={() => {}} />
       )}
     </SkyMotionContext.Provider>
   );
@@ -328,10 +331,27 @@ function Landing() {
 }
 
 function PairGate({ profile }: { profile: Profile }) {
-  const startPair = useCouple((s) => s.startPair);
-  const joinPair = useCouple((s) => s.joinPair);
+  const enterRoom = useCouple(s => s.enterRoom);
   const resetAll = useCouple((s) => s.resetAll);
   const [code, setCode] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  async function connect(op: "create" | "join") {
+    if (pending) return;
+    if (op === "join" && !isRoomCode(code)) { setError("Enter the exact six-character code."); return; }
+    setPending(true); setError("");
+    try {
+      const keys = await makeRoomKeys();
+      const response = await fetch("/api/rtc", {
+        method:"POST", headers:{"content-type":"application/json"}, signal:AbortSignal.timeout(15000),
+        body:JSON.stringify({op, memberId:profile.id, name:profile.name, publicKey:keys.publicKey, ...(op==="join" ? {code:normalizeRoomCode(code)} : {})}),
+      });
+      if (!response.ok) { setError(roomError(response.status)); return; }
+      const access = await response.json() as RoomAccess;
+      if (access.memberId !== profile.id || !isRoomCode(access.code) || !/^[a-f0-9]{64}$/.test(access.token)) throw new Error("Invalid room response");
+      enterRoom({...access, privateKey:keys.privateKey});
+    } catch { setError(roomError(0)); } finally { setPending(false); }
+  }
 
   return (
     <Shell>
@@ -349,7 +369,7 @@ function PairGate({ profile }: { profile: Profile }) {
         One of you creates your little room. The other joins with the six-character code. You do not need the same Wi-Fi. 🫶
       </p>
       <div className="mt-auto space-y-3 pb-2">
-        <Button type="button" onClick={() => startPair()}>
+        <Button type="button" disabled={pending} onClick={() => void connect("create")}>
           <CirclePlus className="size-5" aria-hidden="true" /> Create a room 💞
         </Button>
         <div className="rounded-3xl border border-line bg-surface p-4">
@@ -360,8 +380,8 @@ function PairGate({ profile }: { profile: Profile }) {
             <input
               id="code"
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              maxLength={8}
+              onChange={(e) => { setCode(normalizeRoomCode(e.target.value).slice(0, 6)); setError(""); }}
+              maxLength={10}
               placeholder="e.g. 7K2M9Q"
               className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 font-mono text-sm tracking-[0.2em] text-fg placeholder:text-subtle placeholder:tracking-normal outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             />
@@ -369,13 +389,15 @@ function PairGate({ profile }: { profile: Profile }) {
               type="button"
               size="md"
               className="shrink-0"
-              disabled={code.trim().length < 4}
-              onClick={() => joinPair(code)}
+              disabled={pending || !isRoomCode(code)}
+              onClick={() => void connect("join")}
             >
               Join 💗
             </Button>
           </div>
         </div>
+        {pending && <p role="status" className="text-sm text-muted">Connecting to room service…</p>}
+        {error && <p role="alert" className="rounded-xl border border-line bg-surface p-3 text-sm text-fg">{error}</p>}
         <InstallHome compact />
       </div>
     </Shell>
@@ -387,18 +409,46 @@ function Room({
   code,
   connected,
   peerCount,
+  connection,
   send,
 }: {
   profile: Profile;
   code: string;
   connected: boolean;
   peerCount: number;
+  connection: RoomConnection;
   send: (data: Wire) => void;
 }) {
   const [tab, setTab] = useState<Tab>("home");
   const partner = useCouple((s) => s.partner);
   const leavePair = useCouple((s) => s.leavePair);
-  const together = Boolean(partner) || peerCount > 0;
+  const together = connected;
+  const access = useCouple(s => s.roomAccess);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState("");
+  async function leaveRoom() {
+    if (!window.confirm("Leave this room? This clears the room's memories from this device.")) return;
+    if (!access) { leavePair(); return; }
+    setLeaving(true); setLeaveError("");
+    try {
+      const response = await fetch("/api/rtc", {
+        method:"POST",headers:{"content-type":"application/json", authorization:`Bearer ${access.token}`},
+        signal:AbortSignal.timeout(12000),body:JSON.stringify({op:"leave",room:access.code,peer:access.memberId})
+      });
+      if(!response.ok && response.status!==403) throw new Error("Leave failed");
+      leavePair();
+    } catch { setLeaveError("Could not close the room. Your data is unchanged. Try again."); }
+    finally { setLeaving(false); }
+  }
+  const statusText: Record<RoomConnection,string> = {
+    connecting:"Connecting to room service…",
+    waiting:"Waiting for them 🌙",
+    finding:"Partner found · connecting…",
+    connected:"Together 💞",
+    unavailable:"Connection service unavailable",
+    denied:"Room closed or access expired",
+    legacy:"Saved room · not connected",
+  };
 
   return (
     <Shell
@@ -439,27 +489,30 @@ function Room({
           </h1>
           <p className="mt-4 flex items-center gap-2 text-sm text-fg/80">
             <span className={cn("midnight-status-dot", together ? "is-connected" : "")} />
-            {together ? (connected ? "Together 💞" : "Finding each other ✨") : "Waiting for them 🌙"}
+            {statusText[connection]}
           </p>
         </div>
-        <button type="button" onClick={leavePair} className="midnight-outline-button relative z-10">
+        <button type="button" disabled={leaving} onClick={() => void leaveRoom()} className="midnight-outline-button relative z-10">
           Leave
         </button>
         <RomanticSky scene="room" />
       </header>
 
+      {leaveError && <p role="alert" className="mt-2 text-sm text-fg">{leaveError}</p>}
+      {connection === "legacy" && <p className="mt-2 text-sm text-muted">Your old room data is saved on this device. It cannot connect to the new service yet. Do not leave if you need to keep your memories.</p>}
+      {connection !== "connected" && connection !== "legacy" && <p className="mt-2 text-sm text-muted">Both phones must stay open until connected. Messages and activities saved while disconnected may remain on this device only.</p>}
       {tab === "home" && (
         <HomeTab
           profile={profile}
           partner={partner}
           code={code}
           together={together}
-          onLeave={leavePair}
+          onLeave={() => void leaveRoom()}
           send={send}
         />
       )}
       {tab === "together" && <TogetherTab profile={profile} partner={partner} send={send} />}
-      {tab === "chat" && <ChatTab profile={profile} send={send} />}
+      {tab === "chat" && <ChatTab profile={profile} send={send} connected={connected} />}
       {tab === "notes" && <NotesTab profile={profile} send={send} />}
     </Shell>
   );
@@ -809,8 +862,10 @@ function QuestionPreferencesPanel({ profile }: { profile: Profile }) {
 function ChatTab({
   profile,
   send,
+  connected,
 }: {
   profile: Profile;
+  connected: boolean;
   send: (data: Wire) => void;
 }) {
   const messages = useCouple((s) => s.messages);
@@ -867,7 +922,7 @@ function ChatTab({
   function submit(e: FormEvent) {
     e.preventDefault();
     const t = text.trim();
-    if (!t) return;
+    if (!t || !connected) return;
     const msg = { id: newId(), from: profile.id, text: t, at: Date.now() };
     addMessage(msg);
     send({ kind: "chat", msg });
@@ -884,7 +939,7 @@ function ChatTab({
           <section className="interior-chat-empty text-center">
             <img src="/atelier/chat-bubbles.webp" alt="" className="interior-chat-art" />
             <h2>No messages yet</h2>
-            <p>This thread lives on your two devices — not on a public server.</p>
+            <p>Messages are relayed in encrypted form during this private connection test.</p>
             <div className="interior-heart-divider" aria-hidden="true"><Heart className="size-5" /></div>
           </section>
         )}
@@ -949,7 +1004,7 @@ function ChatTab({
               className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             />
           </div>
-          <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim()} aria-label="Send">
+          <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim() || !connected} aria-label="Send">
             <Send className="size-4" />
           </Button>
         </form>

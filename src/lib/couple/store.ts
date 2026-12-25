@@ -1,6 +1,7 @@
+import type { RoomAccess } from "../multiplayer/room-code";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DEFAULT_QUESTION_PREFERENCES, makePairCode, newId, type QuestionPreferences } from "./prompts";
+import { DEFAULT_QUESTION_PREFERENCES, newId, type QuestionPreferences } from "./prompts";
 
 export type Profile = {
   id: string;
@@ -68,6 +69,7 @@ export type BucketListItem = {
 type CoupleState = {
   profile: Profile | null;
   pairCode: string | null;
+  roomAccess: RoomAccess | null;
   partner: Profile | null;
   messages: ChatMsg[];
   notes: ChatMsg[];
@@ -82,8 +84,7 @@ type CoupleState = {
   challengeCompletions: Record<string, string[]>;
   setProfile: (name: string) => void;
   setQuestionPreferences: (preferences: Partial<QuestionPreferences>) => void;
-  startPair: () => string;
-  joinPair: (code: string) => void;
+  enterRoom: (access: RoomAccess) => void;
   setPartner: (p: Profile) => void;
   addMessage: (m: ChatMsg) => void;
   addNote: (m: ChatMsg) => void;
@@ -114,6 +115,7 @@ export const useCouple = create<CoupleState>()(
     (set, get) => ({
       profile: null,
       pairCode: null,
+      roomAccess: null,
       partner: null,
       messages: [],
       notes: [],
@@ -142,28 +144,10 @@ export const useCouple = create<CoupleState>()(
             },
           },
         } : s),
-      startPair: () => {
-        const code = makePairCode();
+      enterRoom: (access) => {
         set({
-          pairCode: code,
-          partner: null,
-          messages: [],
-          notes: [],
-          checkins: {},
-          answers: {},
-          loveNotes: [],
-          surprises: [],
-          letters: [],
-          memories: [],
-          countdowns: [],
-          bucketList: [],
-          challengeCompletions: {},
-        });
-        return code;
-      },
-      joinPair: (code) => {
-        set({
-          pairCode: code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8),
+          pairCode: access.code,
+          roomAccess: access,
           partner: null,
           messages: [],
           notes: [],
@@ -271,6 +255,7 @@ export const useCouple = create<CoupleState>()(
       leavePair: () =>
         set({
           pairCode: null,
+          roomAccess: null,
           partner: null,
           messages: [],
           notes: [],
@@ -288,6 +273,7 @@ export const useCouple = create<CoupleState>()(
         set({
           profile: null,
           pairCode: null,
+          roomAccess: null,
           partner: null,
           messages: [],
           notes: [],
