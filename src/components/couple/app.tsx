@@ -24,6 +24,12 @@ import {
   Smile,
   Pause,
   Play,
+  KeyRound,
+  LockKeyhole,
+  ShieldCheck,
+  LogOut,
+  Pin,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -478,6 +484,7 @@ function HomeTab({
   const theirs = partner ? (checkins[day] ?? []).includes(partner.id) : false;
   const streak = streakLength(checkins, profile.id, partner?.id);
   const [copied, setCopied] = useState(false);
+  const { paused: skyPaused } = useContext(SkyMotionContext);
   const [answer, setAnswer] = useState("");
   const myAnswer = (answers[day] ?? []).find((a) => a.from === profile.id)?.text ?? "";
   const theirAnswer = partner
@@ -644,24 +651,33 @@ function HomeTab({
 
       <QuestionPreferencesPanel profile={profile} />
 
-      <details className="midnight-accordion">
+      <details className="midnight-accordion premiere-settings">
         <summary>
-          <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> Room settings</span>
-          <ChevronDown className="midnight-chevron size-5" />
+          <span className="flex items-center gap-2"><Settings2 className="size-5 text-gold" aria-hidden="true" /> Room settings</span>
+          <span className="premiere-string-lights" aria-hidden="true"><i/><i/><i/><i/><i/></span>
+          <ChevronDown className="midnight-chevron size-5" aria-hidden="true" />
         </summary>
-        <div className="midnight-accordion-content">
-          <div className="midnight-setting-row">
-            <span className="text-sm text-fg">Room code</span>
-            <span className="font-mono text-sm tracking-[0.16em] text-gold">{code}</span>
+        <div className="midnight-accordion-content premiere-settings-body">
+          <span className="premiere-settings-scene" data-paused={skyPaused} aria-hidden="true"><i /></span>
+          <div className="midnight-setting-row premiere-setting-row">
+            <span className="premiere-setting-label"><KeyRound aria-hidden="true" /> Room code</span>
+            <button type="button" className="premiere-code-pill" onClick={copyCode} aria-label="Copy room code in settings">
+              <span>{code}</span>
+              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            </button>
+            <span className="sr-only" aria-live="polite">{copied ? "Room code copied" : ""}</span>
           </div>
-          <div className="midnight-setting-row">
-            <span className="text-sm text-fg">Room style</span>
-            <span className="text-sm text-fg/60">Private · for two</span>
+          <div className="midnight-setting-row premiere-setting-row">
+            <span className="premiere-setting-label"><Heart aria-hidden="true" /> Room style</span>
+            <span className="premiere-style-pill"><LockKeyhole aria-hidden="true" /> Private · for two</span>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-fg/50">Your room stays personal. There is no public feed or advertising.</p>
-          <button type="button" onClick={() => { if (window.confirm("Leave this room? Your room data on this device will be cleared.")) onLeave(); }} className="midnight-leave-action mt-4 w-full rounded-xl px-4 py-3 text-sm font-semibold">
-            Leave this room
-          </button>
+          <span className="premiere-heart-divider" aria-hidden="true"><Heart /></span>
+          <p className="premiere-settings-note"><ShieldCheck aria-hidden="true" /> <span>No public feed or advertising. Share your code only with your person.</span></p>
+          <div className="premiere-leave-wrap">
+            <button type="button" onClick={() => { if (window.confirm("Leave this room? Your room data on this device will be cleared.")) onLeave(); }} className="midnight-leave-action premiere-leave-button">
+              <LogOut aria-hidden="true" /> Leave this room
+            </button>
+          </div>
         </div>
       </details>
     </div>
@@ -873,26 +889,33 @@ function NotesTab({
 
   return (
     <div className="interior-notes mt-6 flex flex-1 flex-col gap-4">
-      <form onSubmit={submit} className="interior-notes-form midnight-card space-y-2">
-        <label className="text-xs font-medium text-muted" htmlFor="note">
-          <BookOpen className="size-4 text-gold" aria-hidden="true" /> Leave a note
-        </label>
-        <textarea
-          id="note"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={3}
-          placeholder="Something they can find later"
-          className="w-full resize-none rounded-xl border border-line bg-raised px-3 py-2 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-        />
-        <Button type="submit" size="md" className="midnight-save-button w-full" disabled={!text.trim()}>
-          Pin note
+      <form onSubmit={submit} className="interior-notes-form premiere-notes-form midnight-card">
+        <div className="premiere-note-heading">
+          <BookOpen aria-hidden="true" />
+          <div>
+            <label htmlFor="note">Leave a note <span className="premiere-note-flourish" aria-hidden="true"><Heart /></span></label>
+            <p>Something they can find later.</p>
+          </div>
+        </div>
+        <div className="premiere-note-field">
+          <textarea
+            id="note"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={3}
+            placeholder="Write a note..."
+            className="w-full resize-none rounded-xl border border-line bg-raised px-3 py-2 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          />
+          <Pencil className="premiere-note-pencil" aria-hidden="true" />
+        </div>
+        <Button type="submit" size="md" className="midnight-save-button premiere-note-pin w-full" disabled={!text.trim()}>
+          <Pin aria-hidden="true" /> Pin note
         </Button>
       </form>
       <ul className="space-y-3">
-        {notes.length === 0 && <li className="interior-empty-state midnight-card text-center"><BookOpen className="mx-auto size-6 text-gold" aria-hidden="true" /><p className="mt-2 font-display text-xl">No notes pinned yet</p><p className="mt-1 text-sm text-muted">Notes you both pin stay in this room.</p></li>}
+        {notes.length === 0 && <li className="interior-empty-state premiere-notes-empty midnight-card text-center"><div className="premiere-empty-copy"><BookOpen className="mx-auto text-gold" aria-hidden="true" /><p className="font-display">No notes pinned yet</p><p>Notes you both pin stay in this room.</p></div></li>}
         {notes.map((n) => (
-          <li key={n.id} className="rounded-2xl border border-line bg-surface p-4">
+          <li key={n.id} className="premiere-pinned-note rounded-2xl border border-line bg-surface p-4">
             <p className="text-sm text-fg">{n.text}</p>
             <p className="mt-2 text-xs text-muted">
               {n.from === profile.id ? "You" : "Them"} ·{" "}

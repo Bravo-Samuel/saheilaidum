@@ -1999,3 +1999,179 @@
 @media(min-width:801px) {
   .romantic-sky--pair .romantic-moonlight {left:43%;}
 }
+
+/* Candlelit settings and journal — reference-led compact premium refinements.
+   Artwork is non-text, independent of live codes, contents, and controls. */
+.midnight-home .premiere-settings,
+.interior-notes .premiere-notes-form,
+.interior-notes .premiere-notes-empty,
+.interior-notes .premiere-pinned-note {
+  border:1.4px solid #f4d38b;
+  border-radius:17px;
+  background:radial-gradient(ellipse at 22% -12%,#f8e3a448,transparent 39%),
+             radial-gradient(ellipse at 52% 116%,#f2c36732,transparent 36%),
+             linear-gradient(135deg,#104f39,#052d23 58%,#03251e);
+  box-shadow:inset 0 1px 5px #fff1b46b,inset 0 -1px 6px #e6b95742,0 0 11px #efca6032;
+}
+.midnight-home .premiere-settings > summary {
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:46px;padding:7px 12px;
+  font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:#fff1d5;
+}
+.premiere-settings > summary > span:first-child {position:relative;z-index:1;}
+.premiere-settings > summary > svg {color:#f8d98c;z-index:1;}
+.premiere-string-lights {
+  position:absolute;top:-8px;right:42px;width:34%;height:23px;
+  border-bottom:1px solid #c7974b70;border-radius:0 0 48% 48%;
+  display:flex;align-items:flex-end;justify-content:space-evenly;
+  pointer-events:none;opacity:.88;z-index:-1;
+}
+.premiere-string-lights i {
+  width:4px;height:6px;background:#ffdc81;border-radius:50%;
+  box-shadow:0 0 7px 2px #ffd0709e;transform:translateY(2px);
+}
+.premiere-string-lights i:first-child,.premiere-string-lights i:last-child {transform:translateY(-4px);}
+.premiere-settings-body {
+  position:relative;isolation:isolate;overflow:hidden;padding:8px 11px 11px;
+  border-top:1px solid #efc475b3;
+}
+.premiere-settings-scene {
+  position:absolute;inset:0 0 auto auto;width:46%;height:128px;
+  background:url('/atelier/settings-cozy-room.webp') center / cover;
+  mask-image:linear-gradient(90deg,transparent,#000 42%),linear-gradient(180deg,#000 58%,transparent 100%);
+  mask-composite:intersect;opacity:.75;pointer-events:none;z-index:-1;
+}
+.premiere-settings-scene i {
+  position:absolute;right:5%;top:0;width:34%;height:44%;border-radius:50%;
+  background:radial-gradient(ellipse,#ffe7a445,transparent 68%);
+  animation:romantic-moon-breathe 7s ease-in-out infinite;
+}
+.premiere-settings-scene[data-paused="true"] i {animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.premiere-settings-scene i {animation:none;}}
+.premiere-setting-row {gap:7px;padding:5px 0;min-height:46px;border-bottom:1px solid #e5ca8d36;}
+.premiere-setting-row + .premiere-setting-row {border-bottom:0;}
+.premiere-setting-label {
+  flex:1;min-width:0;display:flex;align-items:center;gap:7px;
+  color:#fff0d7;font-size:.9rem;font-weight:650;
+}
+.premiere-setting-label svg,.premiere-style-pill svg {width:17px;height:17px;flex:none;color:#f5d187;}
+.premiere-code-pill,.premiere-style-pill {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #dfc17a95;border-radius:999px;
+  background:#032920e8;color:#fff0d8;min-height:40px;padding:4px 11px;
+}
+.premiere-code-pill {min-height:44px;cursor:pointer;font-variant-numeric:tabular-nums;}
+.premiere-code-pill span {font-family:var(--font-display);font-size:1.1rem;letter-spacing:.17em;color:#ffdc87;font-weight:650;}
+.premiere-code-pill svg {width:16px;height:16px;flex:none;}
+.premiere-style-pill {font-size:.79rem;font-weight:600;white-space:nowrap;}
+.premiere-heart-divider {display:flex;align-items:center;gap:7px;color:#ffda8a;margin:6px 0;}
+.premiere-heart-divider::before,.premiere-heart-divider::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#f4d28d);}
+.premiere-heart-divider::after {transform:scaleX(-1);}
+.premiere-heart-divider svg {width:17px;height:17px;}
+.premiere-settings-note {
+  display:flex;align-items:center;gap:7px;margin:0;
+  padding:7px 9px;border-radius:13px;
+  background:#a1c89b18;color:#f4ebd8;font-size:.73rem;line-height:1.3;
+}
+.premiere-settings-note svg {color:#ffda8b;width:20px;height:20px;flex:none;}
+.premiere-leave-wrap {position:relative;display:flex;justify-content:center;margin-top:8px;padding-inline:22px;}
+.premiere-leave-wrap::before,.premiere-leave-wrap::after {
+  content:"";position:absolute;bottom:0;left:0;width:25px;height:31px;
+  background:url('/atelier/gold-laurel.webp') center/contain no-repeat;
+  mask-image:radial-gradient(ellipse,#000 47%,transparent 80%);mix-blend-mode:screen;pointer-events:none;
+}
+.premiere-leave-wrap::after{left:auto;right:0;transform:scaleX(-1);}
+.premiere-settings .premiere-leave-button {
+  min-height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  color:#fff3e5;border:1.3px solid #f9d494;border-radius:999px;
+  background:linear-gradient(155deg,#ca709b,#8e426a 48%,#643a79);
+  box-shadow:inset 0 1px 6px #ffd5c7a6,0 0 9px #e8af7550;
+  font-size:.87rem;font-weight:700;padding:6px 10px;
+}
+.premiere-leave-button svg {width:18px;height:18px;flex:none;}
+.premiere-code-pill:focus-visible,.premiere-leave-button:focus-visible {outline:2px solid #ffdf9a;outline-offset:2px;}
+.interior-notes {margin-top:4px;gap:9px;}
+.interior-notes .premiere-notes-form {padding:10px 11px;display:grid;gap:6px;}
+.premiere-note-heading {display:flex;align-items:flex-start;gap:8px;margin:0;}
+.premiere-note-heading > svg {flex:none;width:23px;height:23px;color:#f6d17d;margin-top:1px;}
+.premiere-note-heading > div {min-width:0;}
+.premiere-notes-form .premiere-note-heading label {
+  display:flex;align-items:center;gap:7px;font-family:var(--font-display);font-weight:650;
+  font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.08;color:#fff0d6;
+}
+.premiere-note-heading p {font-size:.75rem;color:#f0eadb;line-height:1.2;margin-top:3px;}
+.premiere-note-flourish {display:flex;align-items:center;gap:1px;color:#f7d58c;}
+.premiere-note-flourish svg{width:17px;height:17px;}
+.premiere-note-flourish::after{content:"";width:25px;height:8px;border-top:1px solid #f2cc7c;border-radius:50%;}
+.premiere-note-field {position:relative;}
+.premiere-notes-form .premiere-note-field textarea {
+  display:block;min-height:58px;height:58px;padding:8px 32px 8px 11px;
+  border:1px solid #b4d1acf0;border-radius:14px;background:#03291f;
+  font-size:.86rem;line-height:1.3;
+}
+.premiere-note-pencil {position:absolute;right:10px;bottom:10px;width:17px;height:17px;color:#e8dcc5;pointer-events:none;}
+.premiere-notes-form .premiere-note-pin {
+  min-height:44px;height:44px;border-radius:999px;gap:7px;
+  font-weight:700;font-size:.92rem;
+  background:linear-gradient(155deg,#d5a8f1,#ab78cf 46%,#7851ad 80%)!important;
+  border-color:#f5d9ff!important;box-shadow:inset 0 1px 6px #f9d9ffa6,0 0 7px #e0b4fa31!important;
+}
+.premiere-note-pin svg {width:17px;height:17px;}
+.premiere-notes-form .premiere-note-pin:disabled {opacity:.64;}
+.interior-notes .premiere-notes-empty {
+  position:relative;isolation:isolate;overflow:hidden;min-height:101px;
+  padding:12px 60px!important;display:grid;place-items:center;
+}
+.premiere-notes-empty::before,.premiere-notes-empty::after {
+  bottom:0;left:0;width:79px;height:85px;
+  background:url('/atelier/notes-lanterns.webp') left bottom / contain no-repeat;
+  mask-image:radial-gradient(ellipse at 35% 72%,#000 46%,transparent 82%);
+  mix-blend-mode:screen;
+}
+.premiere-notes-empty::after {
+  left:auto;right:0;transform:none;width:80px;height:76px;
+  background:url('/atelier/notes-journal.webp') right bottom / contain no-repeat;
+  mask-image:radial-gradient(ellipse at 72% 72%,#000 48%,transparent 84%);
+}
+.premiere-empty-copy {position:relative;z-index:1;min-width:0;}
+.premiere-empty-copy > svg {width:25px;height:25px;color:#f8d07b;}
+.premiere-empty-copy > p.font-display {font-size:clamp(1rem,4.3vw,1.25rem);line-height:1.14;color:#fff0db;margin-top:4px;}
+.premiere-empty-copy > p:last-child {color:#f4ebdb;font-size:.73rem;line-height:1.23;margin-top:4px;}
+.interior-notes .premiere-pinned-note {padding:11px 13px;overflow-wrap:anywhere;}
+.midnight-container:has(.premiere-notes-form) .midnight-nav {
+  border-color:#f0d38b;box-shadow:inset 0 1px 4px #f6d38145,0 0 9px #e6c66524;
+}
+@media(min-width:500px) {
+  .premiere-settings-scene {height:145px;width:43%;}
+  .premiere-setting-row {justify-content:flex-start;}
+  .premiere-setting-label {flex:0 0 39%;}
+  .premiere-code-pill,.premiere-style-pill {min-width:155px;justify-content:space-between;}
+  .interior-notes .premiere-notes-empty {padding-inline:100px!important;}
+  .premiere-notes-empty::before,.premiere-notes-empty::after {width:115px;height:98px;}
+}
+@media(max-width:360px) {
+  .premiere-settings-body {padding-inline:8px;}
+  .premiere-setting-label {font-size:.82rem;gap:5px;}
+  .premiere-setting-label svg {width:15px;height:15px;}
+  .premiere-code-pill,.premiere-style-pill {padding-inline:9px;gap:5px;}
+  .premiere-style-pill {font-size:.74rem;}
+  .interior-notes .premiere-notes-empty {padding-inline:48px!important;}
+  .premiere-notes-empty::before,.premiere-notes-empty::after {width:62px;height:69px;}
+}
+/* Keep the artwork visible beside the compact controls, and feather the
+   journal illustrations away from the centered text. */
+@media(max-width:499px) {
+  .premiere-setting-label {flex:0 1 39%;}
+  .premiere-setting-row {justify-content:flex-start;padding-block:3px;}
+  .premiere-settings-scene {width:53%;opacity:.88;}
+  .premiere-code-pill,.premiere-style-pill {background:#032920cf;}
+}
+.premiere-notes-empty::before {
+  mask-image:linear-gradient(90deg,#000 48%,transparent 100%),linear-gradient(180deg,transparent,#000 23%,#000 86%,transparent 100%);
+  mask-composite:intersect;
+}
+.premiere-notes-empty::after {
+  mask-image:linear-gradient(270deg,#000 48%,transparent 100%),linear-gradient(180deg,transparent,#000 23%,#000 86%,transparent 100%);
+  mask-composite:intersect;
+}
+.premiere-empty-copy > p:last-child {max-width:22ch;margin-inline:auto;}
