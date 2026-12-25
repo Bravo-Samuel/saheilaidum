@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, FormEvent, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -40,8 +40,15 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+const SkyMotionContext = createContext({ paused: false, toggle: () => {} });
+
 export function CoupleApp() {
   const [hydrated, setHydrated] = useState(false);
+  const [skyPaused, setSkyPaused] = useState(false);
+  const skyMotion = useMemo(() => ({
+    paused: skyPaused,
+    toggle: () => setSkyPaused((value) => !value),
+  }), [skyPaused]);
   const profile = useCouple((s) => s.profile);
   const pairCode = useCouple((s) => s.pairCode);
 
@@ -59,12 +66,14 @@ export function CoupleApp() {
     );
   }
 
-  if (!profile) return <Landing />;
-  if (!pairCode) return <PairGate profile={profile} />;
   return (
-    <RoomSession key={pairCode} code={pairCode} profile={profile}>
-      {(ctx) => <Room profile={profile} code={pairCode} {...ctx} />}
-    </RoomSession>
+    <SkyMotionContext.Provider value={skyMotion}>
+      {!profile ? <Landing /> : !pairCode ? <PairGate profile={profile} /> : (
+        <RoomSession key={pairCode} code={pairCode} profile={profile}>
+          {(ctx) => <Room profile={profile} code={pairCode} {...ctx} />}
+        </RoomSession>
+      )}
+    </SkyMotionContext.Provider>
   );
 }
 
@@ -209,11 +218,11 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function RomanticSky() {
-  const [paused, setPaused] = useState(false);
+function RomanticSky({ scene = "landing" }: { scene?: "landing" | "pair" | "room" }) {
+  const { paused, toggle } = useContext(SkyMotionContext);
 
   return (
-    <div className="romantic-sky" data-paused={paused}>
+    <div className={`romantic-sky romantic-sky--${scene}`} data-paused={paused}>
       <div className="romantic-sky-effects" aria-hidden="true">
         <span className="romantic-moonlight" />
         <div className="romantic-stars">
@@ -223,7 +232,7 @@ function RomanticSky() {
       </div>
       <button type="button" className="romantic-sky-toggle"
         aria-label={paused ? "Play night sky animation" : "Pause night sky animation"}
-        onClick={() => setPaused((value) => !value)}>
+        onClick={toggle}>
         {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
       </button>
     </div>
@@ -321,6 +330,7 @@ function PairGate({ profile }: { profile: Profile }) {
         <ArrowLeft className="size-4" />
         {profile.name}
       </button>
+      <RomanticSky scene="pair" />
       <h1 className="mt-10 font-display text-3xl">Meet them here 💞</h1>
       <p className="mt-3 max-w-[36ch] text-sm text-muted">
         One of you creates your little room. The other joins with the six-character code. You do not need the same Wi-Fi. 🫶
@@ -422,6 +432,7 @@ function Room({
         <button type="button" onClick={leavePair} className="midnight-outline-button relative z-10">
           Leave
         </button>
+        <RomanticSky scene="room" />
       </header>
 
       {tab === "home" && (
