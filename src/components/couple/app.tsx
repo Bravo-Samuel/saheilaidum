@@ -18,6 +18,9 @@ import {
   Users,
   Heart,
   House,
+  CirclePlus,
+  Link2,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -151,8 +154,8 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
   if (hidden) return null;
 
   const guide = (
-    <section className={cn("rounded-3xl border border-line bg-surface", compact ? "p-4" : "p-5")}>
-      {compact && <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Home screen</p>}
+    <section className={cn("rounded-3xl border border-line bg-surface", compact ? "luminous-install-card p-4" : "p-5")}>
+      {compact && <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase luminous-install-label"><Smartphone className="size-4 text-gold" aria-hidden="true" />Home screen</p>}
       {compact && <h2 className="mt-2 font-display text-xl text-fg">Keep it on the phone</h2>}
       {embedded ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -183,7 +186,7 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
       <div className="mt-4 flex flex-col gap-2">
         {(ios || embedded || !android) && (
           <Button type="button" variant="ghost" size="md" className="w-full" onClick={openIosInstallGuide}>
-            Show iPhone steps
+            <ExternalLink className="size-4 text-gold" aria-hidden="true" /> Show iPhone steps
           </Button>
         )}
         {android && deferred && (
@@ -299,11 +302,11 @@ function PairGate({ profile }: { profile: Profile }) {
       </p>
       <div className="mt-auto space-y-3 pb-2">
         <Button type="button" onClick={() => startPair()}>
-          Create a room 💞
+          <CirclePlus className="size-5" aria-hidden="true" /> Create a room 💞
         </Button>
         <div className="rounded-3xl border border-line bg-surface p-4">
-          <label className="text-xs font-medium text-muted" htmlFor="code">
-            I have a code
+          <label className="luminous-code-label text-xs font-medium text-muted" htmlFor="code">
+            <Link2 className="size-4 text-gold" aria-hidden="true" /> I have a code
           </label>
           <div className="mt-3 flex gap-2">
             <input

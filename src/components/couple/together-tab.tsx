@@ -11,6 +11,10 @@ import {
   Plus,
   Send,
   Sparkles,
+  Pencil,
+  Target,
+  Info,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { newId, questionPoolForProfiles, todayKey } from "@/lib/couple/prompts";
@@ -110,16 +114,16 @@ export function TogetherTab({
   ];
 
   return (
-    <div className="mt-5 flex flex-1 flex-col gap-4 pb-4">
+    <div className="luminous-together mt-5 flex flex-1 flex-col gap-4 pb-4">
       <header className="space-y-2">
         <p className="midnight-card-label flex items-center gap-2"><Sparkles className="size-4 text-gold" /> The little things 💞</p>
-        <h2 className="font-display text-4xl leading-tight text-fg">A little closer,<br />every day.</h2>
+        <h2 className="font-display text-4xl leading-tight text-fg">A little closer, every day.</h2>
         <p className="max-w-[42ch] text-sm leading-relaxed text-fg/65">
           Little notes, shared memories and plans for the next time you are together. 🌙
         </p>
       </header>
 
-      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-[#062723]/80 p-1">
+      <div className="luminous-subnav grid grid-cols-4 gap-1 rounded-2xl border border-line bg-[#062723]/80 p-1">
         {sections.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -127,7 +131,7 @@ export function TogetherTab({
             onClick={() => setSection(id)}
             className={cn(
               "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.68rem] font-medium transition",
-              section === id ? "bg-[linear-gradient(135deg,#a98bd2,#715897)] text-white shadow-lg" : "text-fg/60 hover:bg-white/5 hover:text-fg",
+              section === id ? "luminous-subnav-active bg-[linear-gradient(135deg,#a98bd2,#715897)] text-white shadow-lg" : "text-fg/60 hover:bg-white/5 hover:text-fg",
             )}
           >
             <Icon className="size-4" />
@@ -203,8 +207,8 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
 
   return (
     <>
-      <section className="midnight-card midnight-question-card rounded-3xl p-5">
-        <p className="midnight-card-label">Love note of the day 💌</p>
+      <section className="midnight-card midnight-question-card luminous-daily-note rounded-3xl p-5">
+        <p className="midnight-card-label flex items-center gap-2"><Pencil className="size-4 text-gold" aria-hidden="true" /> Love note of the day 💌</p>
         <p className="mt-3 font-display text-2xl leading-snug text-fg">“{prompt}”</p>
         <form onSubmit={saveLoveNote} className="mt-4 space-y-3">
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={280}
@@ -218,7 +222,7 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
         </form>
         <div className="mt-4 space-y-3">
           {todayNotes.length === 0 ? (
-            <p className="text-xs text-fg/50">Your notes for today will appear here.</p>
+            <p className="flex items-center gap-1.5 text-xs text-fg/50"><Info className="size-3.5" aria-hidden="true" /> Your notes for today will appear here.</p>
           ) : todayNotes.map((item) => (
             <article key={item.id} className="midnight-answer-box">
               <p className="text-xs font-semibold tracking-[0.12em] text-lavender uppercase">{item.from === profile.id ? "You sent" : partner?.name ?? "Your person"}</p>
@@ -228,7 +232,7 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
         </div>
       </section>
 
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card luminous-surprise rounded-3xl p-5">
         <div className="flex items-center gap-2">
           <Gift className="size-5 text-gold" />
           <p className="midnight-card-label">Surprise me 🎁</p>
@@ -250,13 +254,14 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
         )}
       </section>
 
-      <section className="midnight-card rounded-3xl p-5">
-        <p className="midnight-card-label">Today's little challenge 🌷</p>
+      <section className="midnight-card luminous-challenge rounded-3xl p-5">
+        <p className="midnight-card-label flex items-center gap-2"><Target className="size-4 text-gold" aria-hidden="true" /> Today's little challenge 🌷</p>
         <p className="mt-3 font-display text-2xl leading-snug text-fg">{challenge}</p>
         <div className="mt-4 flex items-center justify-between gap-3">
           <div className="text-xs text-fg/55">
             <p>{completed.length}/2 completed</p>
             <p className="mt-1">{profile.name}: {completed.includes(profile.id) ? "Done" : "Not yet"}{partner ? ` · ${partner.name}: ${completed.includes(partner.id) ? "Done" : "Not yet"}` : ""}</p>
+            <progress className="luminous-progress" aria-label="Today's little challenge completion" max={2} value={Math.min(completed.length, 2)} />
           </div>
           <Button type="button" size="md" className="midnight-save-button" onClick={markChallengeDone} disabled={completed.includes(profile.id)}>
             <Check className="size-4" /> {completed.includes(profile.id) ? "Completed" : "I did it"}
@@ -264,11 +269,11 @@ function DailyRomance({ profile, partner, send }: { profile: Profile; partner: P
         </div>
       </section>
 
-      <section className="midnight-card rounded-3xl p-5">
+      <section className="midnight-card luminous-question rounded-3xl p-5">
         <div className="flex items-center gap-2"><Compass className="size-5 text-gold" /><p className="midnight-card-label">A question for two 💭</p></div>
         <p className="mt-2 text-sm leading-relaxed text-fg/65">Pick a gentle question to make a little more room for each other. 🫶</p>
         {quizQuestion && <p className="mt-3 font-display text-xl leading-snug text-fg">“{quizQuestion}”</p>}
-        <Button type="button" variant="ghost" className="mt-4 w-full border-line-strong text-fg" onClick={pickQuiz}>Pick and send a question 💌</Button>
+        <Button type="button" variant="ghost" className="mt-4 w-full border-line-strong text-fg" onClick={pickQuiz}><MessageCircle className="size-4" aria-hidden="true" /> Pick and send a question 💌</Button>
       </section>
     </>
   );
