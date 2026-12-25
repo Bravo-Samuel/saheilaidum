@@ -2175,3 +2175,104 @@
   mask-composite:intersect;
 }
 .premiere-empty-copy > p:last-child {max-width:22ch;margin-inline:auto;}
+
+/* Romantic continuity: compact, accessible folds for all six native disclosures.
+   Design inspiration: simple daily relationship rituals and clearly grouped activities.
+   Keep Saheilaidum's own emerald/gold/lavender design and every native control. */
+.romantic-fold:not(.premiere-settings) {
+  overflow:hidden;isolation:isolate;
+  border:1px solid #dfc278a6!important;
+  border-radius:14px;
+  background:radial-gradient(ellipse at 18% -32%,#f0d48a31,transparent 52%),
+             linear-gradient(135deg,#104b39,#052e25 72%)!important;
+  box-shadow:inset 0 1px 3px #f2d78b3b,0 2px 10px #001a1452;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.romantic-fold:not(.premiere-settings)[open] {
+  border-color:#f4d487!important;
+  box-shadow:inset 0 1px 5px #f8da8955,0 0 9px #ebc96430;
+}
+.romantic-fold:not(.premiere-settings) > summary {
+  min-height:44px;color:#fff2dd;font-weight:650;
+  position:relative;gap:8px;
+}
+.romantic-fold:not(.premiere-settings) > summary svg {color:#f5d58c;flex:none;}
+.romantic-fold:not(.premiere-settings) > summary > svg:last-child {
+  transition:transform .22s ease,color .2s ease;
+  color:#e8d7b4;
+}
+.romantic-fold[open]:not(.premiere-settings) > summary > svg:last-child{color:#f8d58b;}
+.romantic-fold:not(.premiere-settings) > summary:focus-visible {outline:2px solid #f9d68c;outline-offset:-3px;border-radius:12px;}
+.entry .romantic-fold:not(.premiere-settings) {padding:0 11px;margin-top:7px;}
+.entry .romantic-fold > summary {display:grid;grid-template-columns:19px minmax(0,1fr) 18px;align-items:center;font-size:.83rem;}
+.entry .romantic-fold[open]{padding-bottom:6px;}
+.entry .romantic-fold .steps {padding:5px 8px 9px 22px;font-size:.82rem;line-height:1.4;color:#f3e9d7;}
+.entry .romantic-fold .steps li+li{margin-top:6px;}
+.entry .romantic-fold section {border-top:1px solid #e1c18145;border-radius:0;padding:5px 0 8px;color:#f6e8cb;}
+.midnight-home .romantic-fold:not(.premiere-settings) > summary {
+  font-size:.85rem;padding:6px 11px;
+}
+.midnight-home .romantic-fold:not(.premiere-settings) > summary > span {min-width:0;gap:8px;}
+.midnight-home .romantic-fold:not(.premiere-settings) > summary > span > svg {width:18px;height:18px;}
+.midnight-home .romantic-fold:not(.premiere-settings) .midnight-accordion-content {
+  border-top:1px solid #ecd18b62;padding:9px 11px 11px;
+}
+.romantic-fold--members .midnight-member-row {
+  border:1px solid #e4cb8a49;border-radius:12px;padding:7px 8px;background:#03291e8c;
+}
+.romantic-fold--members .midnight-avatar{border-color:#e9c984;background:#c9a46a23;color:#f4dca8;}
+.romantic-fold--preferences label {overflow-wrap:anywhere;}
+.romantic-fold--preferences select {
+  border-color:#b6cda185;border-radius:12px;color:#fff2e4;background:#03281f;
+}
+.romantic-fold--preferences input[type=checkbox]{accent-color:#c69de2;min-width:18px;min-height:18px;}
+.romantic-fold[open] > :not(summary) {animation:romantic-fold-appear .22s ease-out both;}
+@keyframes romantic-fold-appear{from{opacity:.45;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+/* Native disclosure sizing is left intact for older mobile engines; the content fades in and chevron rotates. */
+@media(prefers-reduced-motion:reduce){
+  .romantic-fold,.romantic-fold > summary svg{transition:none!important;}
+  .romantic-fold[open] > :not(summary){animation:none!important;}
+}
+
+/* Curated couple emoji drawer. No third-party image or keyboard dependency;
+   tapping an emoji edits the draft rather than sending a message. */
+.couple-chat-tools{min-width:0;flex:none;margin-top:5px;}
+.couple-emoji-toggle {
+  display:grid;place-items:center;flex:none;width:36px;height:40px;min-height:40px;
+  border-radius:50%;border:0;background:transparent;color:#f7d384;cursor:pointer;padding:0;
+}
+.couple-emoji-toggle svg {width:21px;height:21px;}
+.couple-emoji-toggle[aria-expanded="true"]{background:#e9bd6d26;color:#ffe3a4;box-shadow:inset 0 0 0 1px #f2cd786e;}
+.interior-chat-field:has(.couple-emoji-toggle) {padding:0 5px 0 2px;gap:4px;}
+.couple-emoji-picker {
+  margin:5px 0 6px;padding:7px 8px 8px;min-width:0;
+  border:1.4px solid #f2cf7e;border-radius:18px;overflow:hidden;
+  background:radial-gradient(ellipse at 45% -16%,#ffd48c40,transparent 45%),
+             radial-gradient(ellipse at 55% 110%,#d9a95f24,transparent 50%),
+             linear-gradient(145deg,#0e513b,#032b23 70%);
+  box-shadow:inset 0 1px 5px #ffe3a26b,0 0 12px #e8c26330;
+  animation:romantic-fold-appear .18s ease-out both;
+}
+.couple-emoji-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;}
+.couple-emoji-heading > span {display:flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:1rem;font-weight:650;color:#ffecd4;}
+.couple-emoji-heading > span svg {width:17px;height:17px;color:#f5d17f;}
+.couple-emoji-close{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#ffebcb;border:1px solid #e3c47a50;background:#03291c;padding:0;cursor:pointer;}
+.couple-emoji-close svg{width:16px;height:16px;}
+.couple-emoji-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:5px;}
+.couple-emoji-categories button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-height:44px;border-radius:11px;border:1px solid #a5c6a95e;background:#052f24;color:#f4ead6;font-size:.65rem;font-weight:650;padding:3px 2px;line-height:1.15;cursor:pointer;}
+.couple-emoji-categories button span{font-size:.98rem;}
+.couple-emoji-categories [aria-pressed="true"] {color:#fff6ed;border-color:#f6d6f5;background:linear-gradient(145deg,#b985d9,#7545a0);box-shadow:inset 0 1px 5px #f5d0ff78;}
+.couple-emoji-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:3px;}
+.couple-emoji-grid button{width:100%;min-height:44px;display:grid;place-items:center;background:#03281fba;border-radius:10px;border:1px solid #d0a96d2f;cursor:pointer;font-size:1.37rem;line-height:1;padding:4px;}
+.couple-emoji-grid button:hover,.couple-emoji-signatures button:hover {background:#1e533c;border-color:#e2c2789c;}
+.couple-emoji-signatures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:5px;padding-top:6px;border-top:1px solid #f2ce783f;}
+.couple-emoji-signatures button{min-height:44px;border:1px solid #e0bf7e74;border-radius:10px;background:linear-gradient(150deg,#183f30,#073126);font-size:.96rem;padding:3px 2px;cursor:pointer;}
+.couple-emoji-hint{margin:5px 2px 0;font-size:.65rem;color:#e5e2ce;text-align:center;}
+.couple-emoji-picker button:focus-visible,.couple-emoji-toggle:focus-visible{outline:2px solid #ffe19c;outline-offset:1px;}
+.couple-chat-tools:has(.couple-emoji-picker) .interior-chat-composer{margin-top:4px;}
+@media(max-width:360px){
+  .couple-emoji-signatures{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .couple-emoji-picker{padding-inline:6px;}
+  .couple-emoji-categories button{font-size:.62rem;}
+}
+@media(prefers-reduced-motion:reduce){.couple-emoji-picker{animation:none;}}

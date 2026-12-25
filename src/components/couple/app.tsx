@@ -1,4 +1,4 @@
-import { createContext, FormEvent, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, FormEvent, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,6 +30,7 @@ import {
   LogOut,
   Pin,
   Pencil,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -38,6 +39,7 @@ import { TogetherTab } from "@/components/couple/together-tab";
 import { DEFAULT_QUESTION_PREFERENCES, newId, promptForDay, promptForProfiles, todayKey, type QuestionPreferences } from "@/lib/couple/prompts";
 import { streakLength, useCouple, type Profile } from "@/lib/couple/store";
 import { cn } from "@/lib/utils";
+import { COUPLE_EMOJI_GROUPS, COUPLE_EMOJI_SIGNATURES, insertEmojiAtSelection } from "@/lib/couple/emoji-picker";
 
 type Tab = "home" | "together" | "chat" | "notes";
 
@@ -217,7 +219,7 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
   );
   if (compact) return guide;
   return (
-    <details>
+    <details className="romantic-fold romantic-fold--install">
       <summary><Smartphone size={18}/>Add to Home Screen<ChevronDown size={16}/></summary>
       {guide}
     </details>
@@ -305,7 +307,7 @@ function Landing() {
             </div>
             <button type="submit" disabled={!name.trim()}>Continue 💌 <ArrowRight size={18} aria-hidden="true" /></button>
           </form>
-          <details>
+          <details className="romantic-fold romantic-fold--guide">
             <summary><CircleHelp size={18}/>How it works ✨<ChevronDown size={16}/></summary>
             <ol className="steps">
               <li>Enter your name and tap Continue.</li>
@@ -592,7 +594,7 @@ function HomeTab({
         )}
       </section>
 
-      <details className="midnight-accordion">
+      <details className="midnight-accordion romantic-fold romantic-fold--history">
         <summary>
           <span className="flex items-center gap-3"><CalendarDays className="size-5 text-gold" /> Past questions &amp; answers 🌙</span>
           <ChevronDown className="midnight-chevron size-5" />
@@ -620,7 +622,7 @@ function HomeTab({
         </div>
       </details>
 
-      <details className="midnight-accordion">
+      <details className="midnight-accordion romantic-fold romantic-fold--members">
         <summary>
           <span className="flex items-center gap-3"><Users className="size-5 text-gold" /> Room members 🫶</span>
           <ChevronDown className="midnight-chevron size-5" />
@@ -651,7 +653,7 @@ function HomeTab({
 
       <QuestionPreferencesPanel profile={profile} />
 
-      <details className="midnight-accordion premiere-settings">
+      <details className="midnight-accordion premiere-settings romantic-fold">
         <summary>
           <span className="flex items-center gap-2"><Settings2 className="size-5 text-gold" aria-hidden="true" /> Room settings</span>
           <span className="premiere-string-lights" aria-hidden="true"><i/><i/><i/><i/><i/></span>
@@ -695,7 +697,7 @@ function QuestionPreferencesPanel({ profile }: { profile: Profile }) {
   const checkboxClass = "size-4 shrink-0 accent-[#b79bdc]";
 
   return (
-    <details className="midnight-accordion">
+    <details className="midnight-accordion romantic-fold romantic-fold--preferences">
       <summary>
         <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> My question preferences</span>
         <ChevronDown className="midnight-chevron size-5" />
@@ -809,6 +811,53 @@ function ChatTab({
   const messages = useCouple((s) => s.messages);
   const addMessage = useCouple((s) => s.addMessage);
   const [text, setText] = useState("");
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [emojiGroup, setEmojiGroup] = useState<typeof COUPLE_EMOJI_GROUPS[number]["id"]>("sweet");
+  const composer = useRef<HTMLDivElement>(null);
+  const chatInput = useRef<HTMLInputElement>(null);
+  const emojiToggle = useRef<HTMLButtonElement>(null);
+  const selection = useRef({start:0,end:0});
+  const pendingCaret = useRef<number | null>(null);
+  const group = COUPLE_EMOJI_GROUPS.find(item => item.id === emojiGroup) ?? COUPLE_EMOJI_GROUPS[0];
+
+  function rememberSelection() {
+    const input = chatInput.current;
+    if (input) selection.current = { start:input.selectionStart ?? text.length, end:input.selectionEnd ?? text.length };
+  }
+
+  function insertEmoji(emoji: string) {
+    const result = insertEmojiAtSelection(text, selection.current.start, selection.current.end, emoji);
+    selection.current = {start:result.caret,end:result.caret};
+    pendingCaret.current = result.caret;
+    setText(result.text);
+  }
+
+  useEffect(() => {
+    if(pendingCaret.current !== null && chatInput.current) {
+      chatInput.current.setSelectionRange(pendingCaret.current, pendingCaret.current);
+      pendingCaret.current = null;
+    }
+  }, [text]);
+
+  useEffect(() => {
+    if (!emojiOpen) return;
+    const onOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !composer.current?.contains(event.target)) setEmojiOpen(false);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setEmojiOpen(false);
+        emojiToggle.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown",onOutside);
+    document.addEventListener("keydown",onEscape);
+    return () => {
+      document.removeEventListener("pointerdown",onOutside);
+      document.removeEventListener("keydown",onEscape);
+    };
+  },[emojiOpen]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -818,6 +867,9 @@ function ChatTab({
     addMessage(msg);
     send({ kind: "chat", msg });
     setText("");
+    selection.current = {start:0,end:0};
+    pendingCaret.current = null;
+    setEmojiOpen(false);
   }
 
   return (
@@ -847,21 +899,56 @@ function ChatTab({
           );
         })}
       </div>
-      <form onSubmit={submit} className="interior-chat-composer mt-3 flex gap-2">
-        <div className="interior-chat-field flex min-w-0 flex-1 items-center gap-2">
-          <Smile className="size-5 shrink-0 text-gold" aria-hidden="true" />
-          <input
-          aria-label="Write to them"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Write to them…"
-          className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-        />
-        </div>
-        <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim()} aria-label="Send">
-          <Send className="size-4" />
-        </Button>
-      </form>
+      <div ref={composer} className="couple-chat-tools">
+        {emojiOpen && (
+          <section id="chat-emoji-picker" className="couple-emoji-picker" aria-label="Couple emoji picker">
+            <header className="couple-emoji-heading">
+              <span><Heart aria-hidden="true" /> Little love language</span>
+              <button type="button" className="couple-emoji-close" aria-label="Close emoji picker" onClick={() => {setEmojiOpen(false);emojiToggle.current?.focus();}}><X aria-hidden="true" /></button>
+            </header>
+            <div className="couple-emoji-categories" role="group" aria-label="Emoji categories">
+              {COUPLE_EMOJI_GROUPS.map(item => (
+                <button key={item.id} type="button" aria-pressed={emojiGroup === item.id}
+                  onClick={() => setEmojiGroup(item.id)}><span aria-hidden="true">{item.icon}</span>{item.label}</button>
+              ))}
+            </div>
+            <div className="couple-emoji-grid" role="group" aria-label={group.label + " emoji"}>
+              {group.emojis.map(([symbol,label])=>(
+                <button key={label} type="button" aria-label={"Insert "+label} title={label} onClick={()=>insertEmoji(symbol)}>{symbol}</button>
+              ))}
+            </div>
+            <div className="couple-emoji-signatures" role="group" aria-label="Signature emoji combinations">
+              {COUPLE_EMOJI_SIGNATURES.map(([symbol,label])=>(
+                <button key={label} type="button" aria-label={"Insert "+label} title={label} onClick={()=>insertEmoji(symbol)}>{symbol}</button>
+              ))}
+            </div>
+            <p className="couple-emoji-hint">Tap to add. Send only when you're ready.</p>
+          </section>
+        )}
+        <form onSubmit={submit} className="interior-chat-composer mt-3 flex gap-2">
+          <div className="interior-chat-field flex min-w-0 flex-1 items-center gap-2">
+            <button ref={emojiToggle} type="button" className="couple-emoji-toggle" aria-label="Emoji picker"
+              aria-expanded={emojiOpen} aria-controls="chat-emoji-picker"
+              onClick={() => {rememberSelection();setEmojiOpen(value=>!value);}}>
+              <Smile aria-hidden="true" />
+            </button>
+            <input
+              ref={chatInput}
+              aria-label="Write to them"
+              value={text}
+              onChange={(e) => {setText(e.target.value);selection.current={start:e.target.selectionStart??e.target.value.length,end:e.target.selectionEnd??e.target.value.length};}}
+              onSelect={rememberSelection}
+              onClick={rememberSelection}
+              onKeyUp={rememberSelection}
+              placeholder="Write to them…"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            />
+          </div>
+          <Button type="submit" size="icon" className="interior-chat-send shrink-0" disabled={!text.trim()} aria-label="Send">
+            <Send className="size-4" />
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

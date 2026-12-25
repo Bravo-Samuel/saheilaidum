@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { insertEmojiAtSelection, COUPLE_EMOJI_GROUPS, COUPLE_EMOJI_SIGNATURES } from "./emoji-picker.ts";
+test("emoji is inserted at caret, not automatically sent",()=>assert.deepEqual(insertEmojiAtSelection("hello",2,2,"💗"),{text:"he💗llo",caret:4}));
+test("selected draft portion is replaced",()=>assert.deepEqual(insertEmojiAtSelection("hello there",0,5,"💋"),{text:"💋 there",caret:2}));
+test("empty draft and joined-emoji remain intact",()=>assert.deepEqual(insertEmojiAtSelection("",0,0,"❤️‍🔥"),{text:"❤️‍🔥",caret:"❤️‍🔥".length}));
+test("does not split a surrogate pair at an invalid input index",()=>assert.deepEqual(insertEmojiAtSelection("💗!",1,1,"🌹"),{text:"💗🌹!",caret:4}));
+test("selection across a joined emoji expands to its grapheme",()=>{const result=insertEmojiAtSelection("A❤️‍🔥B",2,5,"💌");assert.equal(result.text,"A💌B");});
+test("reversed and out-of-range indices are safely clamped",()=>assert.deepEqual(insertEmojiAtSelection("hi",99,-4,"🫶"),{text:"🫶",caret:2}));
+test("curated groups and signature combos have unique labels",()=>{assert.equal(COUPLE_EMOJI_GROUPS.length,4);for(const g of COUPLE_EMOJI_GROUPS){assert.equal(new Set(g.emojis.map(e=>e[1])).size,g.emojis.length);assert.ok(g.emojis.every(e=>e[0]&&e[1]));}assert.equal(COUPLE_EMOJI_SIGNATURES.length,4)});
