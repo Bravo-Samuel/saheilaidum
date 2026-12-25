@@ -477,7 +477,25 @@ test("renders the manifest with the per-app name", () => {
   const manifest = JSON.parse(renderWebManifest("wild-race.grok.me"));
   assert.equal(manifest.name, "Wild Race");
   assert.equal(manifest.short_name, "Wild Race");
-  assert.equal(manifest.icons[0].src, "/__grok/icon-180.png");
+  assert.equal(manifest.icons[0].src, "/icons/icon-192.png");
+  assert.equal(manifest.icons[0].sizes, "192x192");
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "maskable"));
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.theme_color, "#031b19");
+});
+
+test("uses the Saheilaidum brand on its production and Vercel domains", () => {
+  for (const host of [
+    "saheilaidum.vercel.app",
+    "saheilaidum-eihomenashe.vercel.app",
+    "saheilaidum-om0j7igjm-eihomenashe.vercel.app",
+  ]) {
+    const manifest = JSON.parse(renderWebManifest(host));
+    assert.equal(manifest.name, "Saheilaidum");
+    assert.equal(manifest.short_name, "Saheilaidum");
+  }
 });
 
 // Tripwires: the deployed-app path only works if Nitro scans server/ — an

@@ -1,21 +1,32 @@
 import { FormEvent, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  CircleHelp,
+  Smartphone,
+  UserRound,
   BookOpen,
   Check,
   Copy,
   Flame,
   MessageCircle,
   Send,
+  CalendarDays,
+  MapPin,
+  Settings2,
+  Users,
+  Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
+import { TogetherTab } from "@/components/couple/together-tab";
 
-import { newId, promptForDay, todayKey } from "@/lib/couple/prompts";
+import { DEFAULT_QUESTION_PREFERENCES, newId, promptForDay, promptForProfiles, todayKey, type QuestionPreferences } from "@/lib/couple/prompts";
 import { streakLength, useCouple, type Profile } from "@/lib/couple/store";
 import { cn } from "@/lib/utils";
 
-type Tab = "home" | "chat" | "notes";
+type Tab = "home" | "together" | "chat" | "notes";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -52,8 +63,8 @@ export function CoupleApp() {
 
 function Shell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-5 pb-[max(5.75rem,calc(env(safe-area-inset-bottom)+4.5rem))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <div className="midnight-shell min-h-dvh text-fg">
+      <div className="midnight-container mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5 pb-[max(6.25rem,calc(env(safe-area-inset-bottom)+5rem))] pt-[max(1.1rem,env(safe-area-inset-top))]">
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         {footer}
       </div>
@@ -138,12 +149,10 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
 
   if (hidden) return null;
 
-  return (
+  const guide = (
     <section className={cn("rounded-3xl border border-line bg-surface", compact ? "p-4" : "p-5")}>
-      <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Home screen</p>
-      <h2 className={cn("font-display text-fg", compact ? "mt-2 text-xl" : "mt-3 text-2xl")}>
-        Keep it on the phone
-      </h2>
+      {compact && <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Home screen</p>}
+      {compact && <h2 className="mt-2 font-display text-xl text-fg">Keep it on the phone</h2>}
       {embedded ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">
           This chat preview cannot pin the app. Publish it, open the site in Safari or Chrome on the
@@ -184,6 +193,13 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
       </div>
     </section>
   );
+  if (compact) return guide;
+  return (
+    <details>
+      <summary><Smartphone size={18}/>Add to Home Screen<ChevronDown size={16}/></summary>
+      {guide}
+    </details>
+  );
 }
 
 function Landing() {
@@ -197,53 +213,66 @@ function Landing() {
   }
 
   return (
-    <Shell>
-      <header className="pt-6">
-        <p className="text-xs font-medium tracking-[0.22em] text-muted uppercase">Private, for two</p>
-        <h1 className="mt-4 font-display text-4xl text-fg sm:text-5xl">Saheilaidum</h1>
-        <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-muted">
-          A quiet room you share with one person. No feed. No ads. A streak, a daily question, and a
-          thread that stays on your devices.
-        </p>
-      </header>
-      <div className="mt-auto space-y-6 pb-2">
-        <div className="rounded-3xl border border-line bg-surface p-5">
-          <p className="text-xs font-medium text-muted">How it works</p>
-          <ol className="mt-3 space-y-3 text-sm text-fg">
-            <li className="flex gap-3">
-              <span className="w-6 shrink-0 tabular-nums text-muted">01</span>
-              Write the name they know you by.
-            </li>
-            <li className="flex gap-3">
-              <span className="w-6 shrink-0 tabular-nums text-muted">02</span>
-              Create a room, or join with their code.
-            </li>
-            <li className="flex gap-3">
-              <span className="w-6 shrink-0 tabular-nums text-muted">03</span>
-              Open it on two phones — you meet in the middle.
-            </li>
-          </ol>
-        </div>
-        <form onSubmit={onSubmit} className="space-y-3">
-          <label className="block text-xs font-medium text-muted" htmlFor="name">
-            Your name
-          </label>
-          <input
-            id="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={32}
-            autoComplete="nickname"
-            placeholder="What they call you"
-            className="h-12 w-full rounded-xl border border-line bg-raised px-4 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-          />
-          <Button type="submit" disabled={!name.trim()}>
-            Continue
-          </Button>
-        </form>
-        <InstallHome />
+    <main className="dusk">
+      <div className="arrival">
+        <header>
+          <div className="duet" aria-hidden="true"><i /><i /></div>
+          <p className="eyebrow">💞 Private, for two</p>
+          <h1>Saheilaidum</h1>
+          <p className="intro">A little world for two hearts. Share daily moments, keep your streak glowing, and save the memories that feel like yours. ✨</p>
+          <svg viewBox="0 0 520 298" aria-hidden="true" className="lake">
+            <defs>
+              <radialGradient id="halo"><stop stopColor="#ffd8ac" stopOpacity=".55"/><stop offset=".52" stopColor="#ba9bcb" stopOpacity=".21"/><stop offset="1" stopColor="#739ab0" stopOpacity="0"/></radialGradient>
+              <linearGradient id="water" x2="0" y2="1"><stop stopColor="#527378"/><stop offset="1" stopColor="#102425"/></linearGradient>
+            </defs>
+            <ellipse cx="300" cy="114" rx="266" ry="170" fill="url(#halo)"/>
+            {Array.from({length:54},(_,i)=><circle key={i} cx={(i*137)%519} cy={(i*i*17)%113} r={i%6===0?1.4:.7} fill="#fff4dc" opacity=".7"/>)}
+            <circle cx="300" cy="99" r="39" fill="#ffebc8"/>
+            <path fill="#726e83" d="M0 110L84 84 143 115 188 101 265 139 340 121 402 83 447 95 520 55V185H0Z"/>
+            <path fill="#35545d" d="M0 64L49 92 88 98 142 136 190 128 278 160 348 135 400 138 520 83V190H0Z"/>
+            <path fill="#203e43" d="M0 105Q91 113 173 157L252 180 340 163 430 128 520 120V200H0Z"/>
+            <path fill="url(#water)" d="M0 180H520V298H0Z"/>
+            {Array.from({length:35},(_,i)=><path key={i} stroke="#ffe2be" opacity={.72-i*.018} d={`M${278+Math.sin(i*4)*i*.85} ${181+i*3.3}h${44-i+10*Math.cos(i*2)}`}/>)}
+            <path fill="#102c2d" d="M0 140L165 183 240 192 0 209ZM520 130L408 168 352 187 520 194Z"/>
+            <g fill="#091e20">
+              {Array.from({length:64},(_,i)=>{
+                const j=i%32;
+                const x=i<32?j*6:520-j*5;
+                const h=(1-j/34)*(35+(i*37)%83);
+                return <path key={i} transform={`translate(${x} ${174+j*.58}) scale(${h/100})`} d="M0 -100L-13 -56H-8L-20 -28H-12L-25 0H25L12 -28H20L8 -56H13Z"/>;
+              })}
+              <path d="M0 164L135 180 216 201 128 215 0 258ZM520 175L425 190 368 215 520 239Z"/>
+              <path d="M139 166L163 148 188 166V190H139Z"/>
+            </g>
+            <path d="M136 167L163 147 191 167" stroke="#9b9998" fill="none" strokeWidth="2"/>
+            <path fill="#ffcb85" d="M149 169h9v11h-9zM168 169h9v11h-9z"/>
+            <path stroke="#eab37c" opacity=".68" d="M149 214h23m-15 4h19m-28 5h17m-7 6h11m-18 6h8"/>
+          </svg>
+        </header>
+        <section className="entry">
+          <h2>Let’s get started 💗</h2>
+          <p className="hint">Choose the name they know you by. 🌷</p>
+          <form onSubmit={onSubmit}>
+            <label htmlFor="name">Your name</label>
+            <div className="nickname">
+              <UserRound size={18} aria-hidden="true" />
+              <input id="name" value={name} onChange={(e) => setName(e.target.value)}
+                maxLength={32} autoComplete="nickname" placeholder="Name or nickname" />
+            </div>
+            <button type="submit" disabled={!name.trim()}>Continue 💌 <ArrowRight size={18} aria-hidden="true" /></button>
+          </form>
+          <details>
+            <summary><CircleHelp size={18}/>How it works ✨<ChevronDown size={16}/></summary>
+            <ol className="steps">
+              <li>Enter your name and tap Continue.</li>
+              <li>Create a room and share its six-character code, or join with the code you received.</li>
+              <li>Open the room on both phones to start chatting.</li>
+            </ol>
+          </details>
+          <InstallHome />
+        </section>
       </div>
-    </Shell>
+    </main>
   );
 }
 
@@ -263,13 +292,13 @@ function PairGate({ profile }: { profile: Profile }) {
         <ArrowLeft className="size-4" />
         {profile.name}
       </button>
-      <h1 className="mt-10 font-display text-3xl">Meet them here</h1>
+      <h1 className="mt-10 font-display text-3xl">Meet them here 💞</h1>
       <p className="mt-3 max-w-[36ch] text-sm text-muted">
-        One of you creates the room. The other types the six-character code. Same wifi is not required.
+        One of you creates your little room. The other joins with the six-character code. You do not need the same Wi-Fi. 🫶
       </p>
       <div className="mt-auto space-y-3 pb-2">
         <Button type="button" onClick={() => startPair()}>
-          Create a room
+          Create a room 💞
         </Button>
         <div className="rounded-3xl border border-line bg-surface p-4">
           <label className="text-xs font-medium text-muted" htmlFor="code">
@@ -291,7 +320,7 @@ function PairGate({ profile }: { profile: Profile }) {
               disabled={code.trim().length < 4}
               onClick={() => joinPair(code)}
             >
-              Join
+              Join 💗
             </Button>
           </div>
         </div>
@@ -322,10 +351,11 @@ function Room({
   return (
     <Shell
       footer={
-        <nav className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
+        <nav className="midnight-nav mt-3 grid grid-cols-4 gap-1 rounded-2xl border border-line bg-surface p-1">
           {(
             [
               ["home", "Home", Flame],
+              ["together", "Together", Heart],
               ["chat", "Chat", MessageCircle],
               ["notes", "Notes", BookOpen],
             ] as const
@@ -335,8 +365,8 @@ function Room({
               type="button"
               onClick={() => setTab(id)}
               className={cn(
-                "flex h-11 items-center justify-center gap-2 rounded-xl text-xs font-medium",
-                tab === id ? "bg-raised text-fg" : "text-muted",
+                "midnight-nav-item flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-medium",
+                tab === id ? "is-active text-fg" : "text-muted",
               )}
             >
               <Icon className="size-4" />
@@ -346,17 +376,21 @@ function Room({
         </nav>
       }
     >
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">Saheilaidum</p>
-          <h1 className="mt-1 font-display text-2xl">
+      <header className="midnight-room-header flex items-start justify-between gap-3">
+        <div className="relative z-10 min-w-0">
+          <div className="midnight-brand flex items-center gap-2">
+            <Heart className="size-5 text-gold" strokeWidth={1.8} />
+            <p className="text-[0.68rem] font-semibold tracking-[0.24em] text-fg/85 uppercase">Saheilaidum ✦</p>
+          </div>
+          <h1 className="mt-5 font-display text-5xl leading-none text-fg sm:text-6xl">
             {partner ? `${profile.mark} · ${partner.mark}` : profile.name}
           </h1>
-          <p className="mt-1 text-xs text-muted">
-            {together ? (connected ? "Together" : "Finding each other") : "Waiting for them"}
+          <p className="mt-4 flex items-center gap-2 text-sm text-fg/80">
+            <span className={cn("midnight-status-dot", together ? "is-connected" : "")} />
+            {together ? (connected ? "Together 💞" : "Finding each other ✨") : "Waiting for them 🌙"}
           </p>
         </div>
-        <button type="button" onClick={leavePair} className="text-xs text-muted hover:text-fg">
+        <button type="button" onClick={leavePair} className="midnight-outline-button relative z-10">
           Leave
         </button>
       </header>
@@ -367,9 +401,11 @@ function Room({
           partner={partner}
           code={code}
           together={together}
+          onLeave={leavePair}
           send={send}
         />
       )}
+      {tab === "together" && <TogetherTab profile={profile} partner={partner} send={send} />}
       {tab === "chat" && <ChatTab profile={profile} send={send} />}
       {tab === "notes" && <NotesTab profile={profile} send={send} />}
     </Shell>
@@ -381,12 +417,14 @@ function HomeTab({
   partner,
   code,
   together,
+  onLeave,
   send,
 }: {
   profile: Profile;
   partner: Profile | null;
   code: string;
   together: boolean;
+  onLeave: () => void;
   send: (data: Wire) => void;
 }) {
   const checkins = useCouple((s) => s.checkins);
@@ -394,7 +432,8 @@ function HomeTab({
   const addCheckin = useCouple((s) => s.addCheckin);
   const addAnswer = useCouple((s) => s.addAnswer);
   const day = todayKey();
-  const prompt = useMemo(() => promptForDay(day), [day]);
+  const savedDailyQuestion = (answers[day] ?? []).find((item) => item.question)?.question;
+  const prompt = useMemo(() => savedDailyQuestion ?? promptForProfiles(day, [profile, ...(partner ? [partner] : [])]), [day, profile, partner, savedDailyQuestion]);
   const mine = (checkins[day] ?? []).includes(profile.id);
   const theirs = partner ? (checkins[day] ?? []).includes(partner.id) : false;
   const streak = streakLength(checkins, profile.id, partner?.id);
@@ -404,6 +443,11 @@ function HomeTab({
   const theirAnswer = partner
     ? (answers[day] ?? []).find((a) => a.from === partner.id)?.text
     : undefined;
+  const historyDays = Object.keys(answers)
+    .filter((key) => key !== day && (answers[key] ?? []).length > 0)
+    .sort()
+    .reverse()
+    .slice(0, 8);
 
   async function copyCode() {
     try {
@@ -424,76 +468,278 @@ function HomeTab({
     e.preventDefault();
     const text = answer.trim();
     if (!text) return;
-    addAnswer(day, profile.id, text);
-    send({ kind: "answer", day, from: profile.id, text });
+    addAnswer(day, profile.id, text, prompt);
+    send({ kind: "answer", day, from: profile.id, text, question: prompt });
     setAnswer("");
   }
 
   return (
-    <div className="mt-8 flex flex-1 flex-col gap-4">
-      <section className="rounded-3xl border border-line bg-surface p-5">
-        <p className="text-xs font-medium text-muted">Room code</p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="font-mono text-2xl tracking-[0.28em] text-fg">{code}</p>
-          <Button type="button" variant="quiet" size="icon" onClick={copyCode} aria-label="Copy code">
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+    <div className="midnight-home mt-7 flex flex-1 flex-col gap-4">
+      <section className="midnight-card midnight-code-card rounded-3xl p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="midnight-card-label flex items-center gap-2">
+            <Users className="size-4" />
+            Our room code 💌
+          </p>
+          <span className="text-xs text-fg/55">{together ? "Your shared room 💞" : "Invite your person 💌"}</span>
+        </div>
+        <div className="midnight-code-row mt-4 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+          <p className="min-w-0 font-display text-4xl tracking-[0.22em] text-gold sm:text-5xl">{code}</p>
+          <Button type="button" variant="quiet" size="icon" className="midnight-copy-button shrink-0" onClick={copyCode} aria-label="Copy room code">
+            {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
           </Button>
         </div>
         {!together && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-fg/75">
             Give this code to them. They open Saheilaidum, join, and you both stay in this room.
           </p>
         )}
+        {copied && <p className="mt-2 text-xs text-lavender">Room code copied</p>}
       </section>
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-3xl border border-line bg-surface p-4">
-          <p className="text-xs text-muted">Streak</p>
-          <p className="mt-2 font-display text-3xl tabular-nums">{streak}</p>
-          <p className="mt-1 text-xs text-muted">days you both arrived</p>
+        <div className="midnight-card midnight-stat-card rounded-3xl p-4 sm:p-5">
+          <p className="midnight-card-label flex items-center gap-2"><Flame className="size-4 text-gold" /> Streak</p>
+          <p className="midnight-stat-value mt-3 font-display text-5xl tabular-nums text-gold">{streak}</p>
+          <p className="mt-1 max-w-[13ch] text-xs leading-relaxed text-fg/65">days you both arrived</p>
         </div>
-        <div className="rounded-3xl border border-line bg-surface p-4">
-          <p className="text-xs text-muted">Today</p>
-          <p className="mt-2 font-display text-lg">
+        <div className="midnight-card midnight-stat-card rounded-3xl p-4 sm:p-5">
+          <p className="midnight-card-label flex items-center gap-2"><CalendarDays className="size-4" /> Today ✨</p>
+          <p className="mt-5 font-display text-2xl text-fg">
             {mine && theirs ? "Both here" : mine ? "You are in" : "Not yet"}
           </p>
-          <button
-            type="button"
-            disabled={mine}
-            onClick={checkIn}
-            className="mt-3 text-xs font-medium text-accent disabled:text-subtle"
-          >
-            {mine ? "Checked in" : "I am here"}
+          <button type="button" disabled={mine} onClick={checkIn} className="midnight-checkin-button mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">
+            <MapPin className="size-4" />
+            {mine ? "Checked in 💚" : "I am here 💗"}
           </button>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line bg-surface p-5">
-        <p className="text-xs font-medium text-muted">Today's question</p>
-        <p className="mt-2 font-display text-xl leading-snug">{prompt}</p>
+      <section className="midnight-card midnight-question-card rounded-3xl p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="midnight-card-label">Today's question 💭</p>
+          <span className="midnight-question-mark">?</span>
+        </div>
+        <p className="mt-4 font-display text-3xl leading-[1.12] text-fg sm:text-4xl">
+          <span className="text-lavender">“</span>{prompt}<span className="text-lavender">”</span>
+        </p>
         {myAnswer ? (
-          <p className="mt-4 text-sm text-fg">You: {myAnswer}</p>
+          <div className="midnight-answer-box mt-5">
+            <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-lavender uppercase">Your answer</p>
+            <p className="mt-2 text-sm leading-relaxed text-fg">{myAnswer}</p>
+          </div>
         ) : (
-          <form onSubmit={submitAnswer} className="mt-4 space-y-2">
-            <textarea
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              rows={3}
-              placeholder="A few words is enough"
-              className="w-full resize-none rounded-xl border border-line bg-raised px-3 py-2 text-sm text-fg placeholder:text-subtle outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            />
-            <Button type="submit" size="md" className="w-full" disabled={!answer.trim()}>
-              Save
+          <form onSubmit={submitAnswer} className="mt-5 space-y-3">
+            <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={3} placeholder="A few words is enough 💗" className="midnight-answer-input w-full resize-none rounded-2xl px-4 py-4 text-sm text-fg placeholder:text-fg/45 outline-none focus-visible:ring-2 focus-visible:ring-lavender/50" />
+            <Button type="submit" size="lg" className="midnight-save-button w-full" disabled={!answer.trim()}>
+              <Check className="size-5" />
+              Save answer 💌
             </Button>
           </form>
         )}
         {theirAnswer && (
-          <p className="mt-3 text-sm text-muted">
-            {partner?.name}: {theirAnswer}
-          </p>
+          <div className="midnight-answer-box mt-4">
+            <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-lavender uppercase">{partner?.name}'s answer</p>
+            <p className="mt-2 text-sm leading-relaxed text-fg">{theirAnswer}</p>
+          </div>
         )}
       </section>
+
+      <details className="midnight-accordion">
+        <summary>
+          <span className="flex items-center gap-3"><CalendarDays className="size-5 text-gold" /> Past questions &amp; answers 🌙</span>
+          <ChevronDown className="midnight-chevron size-5" />
+        </summary>
+        <div className="midnight-accordion-content">
+          {historyDays.length === 0 ? (
+            <p className="text-sm text-fg/60">Your shared memories will gather here as you answer each day.</p>
+          ) : (
+            <div className="space-y-4">
+              {historyDays.map((pastDay) => (
+                <article key={pastDay} className="midnight-history-item">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-gold uppercase">
+                    {new Date(`${pastDay}T00:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
+                  </p>
+                  <p className="mt-2 font-display text-lg leading-snug text-fg">{(answers[pastDay] ?? []).find((item) => item.question)?.question ?? promptForDay(pastDay)}</p>
+                  {(answers[pastDay] ?? []).map((item) => (
+                    <p key={item.from} className="mt-2 text-sm leading-relaxed text-fg/70">
+                      {(item.from === profile.id ? "You" : partner?.name ?? "Them")}: {item.text}
+                    </p>
+                  ))}
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
+
+      <details className="midnight-accordion">
+        <summary>
+          <span className="flex items-center gap-3"><Users className="size-5 text-gold" /> Room members 🫶</span>
+          <ChevronDown className="midnight-chevron size-5" />
+        </summary>
+        <div className="midnight-accordion-content space-y-3">
+          <div className="midnight-member-row">
+            <span className="midnight-avatar">{profile.mark}</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-fg">{profile.name}</p>
+              <p className="text-xs text-fg/55">You · Room creator/member</p>
+            </div>
+            <span className="midnight-member-status">Here</span>
+          </div>
+          {partner ? (
+            <div className="midnight-member-row">
+              <span className="midnight-avatar is-partner">{partner.mark}</span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-fg">{partner.name}</p>
+                <p className="text-xs text-fg/55">Your person</p>
+              </div>
+              <span className="midnight-member-status">{together ? "Joined" : "Away"}</span>
+            </div>
+          ) : (
+            <p className="text-sm text-fg/60">Your person will appear here after joining with your room code.</p>
+          )}
+        </div>
+      </details>
+
+      <QuestionPreferencesPanel profile={profile} />
+
+      <details className="midnight-accordion">
+        <summary>
+          <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> Room settings</span>
+          <ChevronDown className="midnight-chevron size-5" />
+        </summary>
+        <div className="midnight-accordion-content">
+          <div className="midnight-setting-row">
+            <span className="text-sm text-fg">Room code</span>
+            <span className="font-mono text-sm tracking-[0.16em] text-gold">{code}</span>
+          </div>
+          <div className="midnight-setting-row">
+            <span className="text-sm text-fg">Room style</span>
+            <span className="text-sm text-fg/60">Private · for two</span>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-fg/50">Your room stays personal. There is no public feed or advertising.</p>
+          <button type="button" onClick={() => { if (window.confirm("Leave this room? Your room data on this device will be cleared.")) onLeave(); }} className="midnight-leave-action mt-4 w-full rounded-xl px-4 py-3 text-sm font-semibold">
+            Leave this room
+          </button>
+        </div>
+      </details>
     </div>
+  );
+}
+
+
+function QuestionPreferencesPanel({ profile }: { profile: Profile }) {
+  const setQuestionPreferences = useCouple((s) => s.setQuestionPreferences);
+  const preferences: QuestionPreferences = {
+    ...DEFAULT_QUESTION_PREFERENCES,
+    ...profile.questionPreferences,
+  };
+  const selectClass = "mt-2 h-12 w-full rounded-xl border border-line-strong bg-[#031d1b]/75 px-3 text-sm text-fg outline-none transition focus:border-lavender/70 focus:ring-2 focus:ring-lavender/20 disabled:cursor-not-allowed disabled:opacity-45";
+  const checkboxClass = "size-4 shrink-0 accent-[#b79bdc]";
+
+  return (
+    <details className="midnight-accordion">
+      <summary>
+        <span className="flex items-center gap-3"><Settings2 className="size-5 text-gold" /> My question preferences</span>
+        <ChevronDown className="midnight-chevron size-5" />
+      </summary>
+      <div className="midnight-accordion-content space-y-4">
+        <p className="text-sm leading-relaxed text-fg/65">
+          Choose how Saheilaidum shapes your daily couple questions. Nothing here is required, and you can change it any time.
+        </p>
+
+        <label className="flex items-center justify-between gap-3 rounded-xl border border-line-strong bg-black/10 p-3">
+          <span>
+            <span className="block text-sm font-semibold text-fg">Personalise daily questions</span>
+            <span className="mt-1 block text-xs text-fg/50">Turn off to return to the original shared question rotation.</span>
+          </span>
+          <input type="checkbox" className={checkboxClass} checked={preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ enabled: event.target.checked })} />
+        </label>
+
+        <label className="flex items-center justify-between gap-3">
+          <span className="text-sm text-fg">Use our names in some questions</span>
+          <input type="checkbox" className={checkboxClass} checked={preferences.useNames}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ useNames: event.target.checked })} />
+        </label>
+
+        <label className="flex items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm text-fg">Age-aware questions</span>
+            <span className="mt-1 block text-xs text-fg/50">Uses an age range, never a birth date.</span>
+          </span>
+          <input type="checkbox" className={checkboxClass} checked={preferences.ageAware}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ ageAware: event.target.checked })} />
+        </label>
+        <label className="block text-xs font-semibold text-fg/75">
+          Your age range
+          <select className={selectClass} value={preferences.ageGroup}
+            disabled={!preferences.enabled || !preferences.ageAware}
+            onChange={(event) => setQuestionPreferences({ ageGroup: event.target.value as QuestionPreferences["ageGroup"] })}>
+            <option value="">Choose an age range</option>
+            <option value="under-18">Under 18</option>
+            <option value="18-24">18–24</option>
+            <option value="25-34">25–34</option>
+            <option value="35-44">35–44</option>
+            <option value="45-54">45–54</option>
+            <option value="55-plus">55 and above</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-semibold text-fg/75">
+          Relationship stage
+          <select className={selectClass} value={preferences.relationshipStage}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ relationshipStage: event.target.value as QuestionPreferences["relationshipStage"] })}>
+            <option value="">Choose not to specify</option>
+            <option value="getting-to-know">Getting to know each other</option>
+            <option value="dating">Dating</option>
+            <option value="engaged">Engaged</option>
+            <option value="married">Married</option>
+            <option value="long-term">Long-term partnership</option>
+            <option value="prefer-not-to-say">Prefer not to say</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-semibold text-fg/75">
+          Relationship distance
+          <select className={selectClass} value={preferences.distance}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ distance: event.target.value as QuestionPreferences["distance"] })}>
+            <option value="both">A mix of both / no preference</option>
+            <option value="nearby">We live nearby</option>
+            <option value="long-distance">Long-distance</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-semibold text-fg/75">
+          Preferred question tone
+          <select className={selectClass} value={preferences.tone}
+            disabled={!preferences.enabled}
+            onChange={(event) => setQuestionPreferences({ tone: event.target.value as QuestionPreferences["tone"] })}>
+            <option value="balanced">Balanced</option>
+            <option value="romantic">Romantic</option>
+            <option value="gentle">Gentle</option>
+            <option value="playful">Playful</option>
+            <option value="deep">Deep and thoughtful</option>
+            <option value="inspirational">Inspirational</option>
+          </select>
+        </label>
+
+        <div className="rounded-xl border border-lavender/20 bg-lavender/5 p-3">
+          <p className="text-sm font-semibold text-fg">Respect &amp; dignity</p>
+          <p className="mt-1 text-xs leading-relaxed text-fg/60">
+            Respectful, considerate wording is always on. Your tone choice changes the style, never the respect shown to either partner.
+          </p>
+        </div>
+        <p className="text-xs leading-relaxed text-fg/45">
+          To keep one daily question consistent on both devices, your selected question preferences are shared only with your paired partner. Names appear in questions only when both partners opt in. Age-specific questions require both partners to enable age-aware questions and choose the same age range; relationship-stage questions require a shared stage choice. If tones differ, Saheilaidum uses a gentle shared mix. Your age range is shared only while Age-aware questions is turned on. No birth date is collected.
+        </p>
+      </div>
+    </details>
   );
 }
 
