@@ -22,6 +22,8 @@ import {
   Link2,
   ExternalLink,
   Smile,
+  Pause,
+  Play,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -207,6 +209,27 @@ function InstallHome({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function RomanticSky() {
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <div className="romantic-sky" data-paused={paused}>
+      <div className="romantic-sky-effects" aria-hidden="true">
+        <span className="romantic-moonlight" />
+        <div className="romantic-stars">
+          {Array.from({length:10},(_,i) => <span key={i} />)}
+        </div>
+        <span className="romantic-meteor" />
+      </div>
+      <button type="button" className="romantic-sky-toggle"
+        aria-label={paused ? "Play night sky animation" : "Pause night sky animation"}
+        onClick={() => setPaused((value) => !value)}>
+        {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
 function Landing() {
   const setProfile = useCouple((s) => s.setProfile);
   const [name, setName] = useState("");
@@ -253,6 +276,7 @@ function Landing() {
             <path fill="#ffcb85" d="M149 169h9v11h-9zM168 169h9v11h-9z"/>
             <path stroke="#eab37c" opacity=".68" d="M149 214h23m-15 4h19m-28 5h17m-7 6h11m-18 6h8"/>
           </svg>
+          <RomanticSky />
         </header>
         <section className="entry">
           <h2>Let’s get started 💗</h2>
