@@ -1,0 +1,27 @@
+<resources>
+  <style name="Base.Theme.SaheilaidumPrototype" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="colorPrimary">#B39BD8</item>
+    <item name="colorOnPrimary">#241932</item>
+    <item name="colorSecondary">#E2C48B</item>
+    <item name="colorSurface">#103D36</item>
+    <item name="colorOnSurface">#FBF2DB</item>
+    <item name="android:colorAccent">#B39BD8</item>
+    <item name="android:colorBackgroundFloating">#103D36</item>
+    <item name="android:alertDialogTheme">@style/Moonlit.Dialog</item>
+    <item name="android:timePickerDialogTheme">@style/Moonlit.Dialog</item>
+    <item name="android:windowBackground">#082925</item>
+    <item name="android:statusBarColor">#082925</item>
+    <item name="android:navigationBarColor">#082925</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+  </style>
+  <style name="Theme.SaheilaidumPrototype" parent="Base.Theme.SaheilaidumPrototype" />
+  <style name="Moonlit.Dialog" parent="android:style/Theme.Material.Dialog.Alert">
+    <item name="android:colorAccent">#B39BD8</item>
+    <item name="android:colorBackgroundFloating">#103D36</item>
+    <item name="android:textColorPrimary">#FBF2DB</item>
+    <item name="android:textColorSecondary">#B6CDC1</item>
+    <item name="android:textColorHint">#B6CDC1</item>
+    <item name="android:windowBackground">@drawable/moonlit_dialog_background</item>
+  </style>
+</resources>
