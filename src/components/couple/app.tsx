@@ -17,6 +17,7 @@ import {
   Settings2,
   Users,
   Heart,
+  House,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomSession, type Wire } from "@/components/couple/room-session";
@@ -354,7 +355,7 @@ function Room({
         <nav className="midnight-nav mt-3 grid grid-cols-4 gap-1 rounded-2xl border border-line bg-surface p-1">
           {(
             [
-              ["home", "Home", Flame],
+              ["home", "Home", House],
               ["together", "Together", Heart],
               ["chat", "Chat", MessageCircle],
               ["notes", "Notes", BookOpen],
@@ -479,7 +480,7 @@ function HomeTab({
         <div className="flex items-center justify-between gap-3">
           <p className="midnight-card-label flex items-center gap-2">
             <Users className="size-4" />
-            Our room code 💌
+            Room code 💌
           </p>
           <span className="text-xs text-fg/55">{together ? "Your shared room 💞" : "Invite your person 💌"}</span>
         </div>

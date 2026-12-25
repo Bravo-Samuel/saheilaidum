@@ -530,3 +530,676 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Midnight Emerald · Atelier
+   Presentation-only refinement. The existing room flows and data contracts
+   remain untouched; no extra steps, features, network calls or dependencies. */
+.dusk {
+  background: radial-gradient(ellipse at 20% 25%, #143c35 0%, transparent 52%), #061514;
+}
+.arrival {
+  border-color: #bce6d126;
+  border-radius: 28px;
+  box-shadow: 0 24px 80px #0004;
+  background: #102422;
+}
+.arrival header {
+  background: linear-gradient(155deg, #1a4139, #122c31 62%, #303247);
+}
+.arrival h1 {
+  color: #f5eee2;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+}
+.arrival .eyebrow { color: #bfe2ce; letter-spacing: .19em; }
+.arrival .intro { color: #d0ded6; font-size: 15px; }
+.entry > h2 { letter-spacing: -.025em; }
+.entry .hint { color: #c5d5cc; }
+.entry .nickname {
+  border-color: #a5c6b74d;
+  background: #081b19;
+  border-radius: 14px;
+}
+.entry form button {
+  border: 1px solid #e5d8f28c;
+  background: linear-gradient(110deg, #ded1f1, #bba3df);
+  color: #241a35;
+  box-shadow: 0 7px 22px #b99bef16;
+}
+.entry form button:disabled {
+  border-color: #d3c5ed24;
+  background: #a89ab5;
+  box-shadow: none;
+}
+.entry details { border-top-color: #bdd8cc24; }
+.entry summary { min-height: 49px; color: #e6eee7; }
+
+/* Keep both primary actions close to the heading rather than pinning them
+   to the bottom of a mostly empty desktop screen. */
+.midnight-container:has(#code) {
+  max-width: 520px;
+  padding-top: max(26px, env(safe-area-inset-top));
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+}
+.midnight-container:has(#code) > div > h1 {
+  margin-top: 26px;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+.midnight-container:has(#code) > div > p {
+  max-width: 43ch;
+  margin-top: 12px;
+  color: #c2d3ca;
+  line-height: 1.6;
+  font-size: .935rem;
+}
+.midnight-container:has(#code) > div > .mt-auto {
+  margin-top: 24px;
+  padding-bottom: 0;
+}
+.midnight-container:has(#code) > div > .mt-auto > button:first-child {
+  min-height: 54px;
+  border-radius: 15px;
+  border: 1px solid #e4d2f597;
+  color: #231a32;
+  background: linear-gradient(113deg, #dcc9f1, #bca6df);
+  box-shadow: 0 8px 24px #ae86d61a;
+  font-weight: 650;
+  font-size: .95rem;
+}
+.midnight-container:has(#code) > div > .mt-auto > div:has(#code) {
+  border-color: #a8d1bc37;
+  background: #102f2b;
+  border-radius: 18px;
+}
+.midnight-container:has(#code) label[for="code"] {
+  color: #deebe2;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.midnight-container:has(#code) #code {
+  background: #091f1d;
+  border-color: #a2c6b044;
+  border-radius: 12px;
+  letter-spacing: .14em;
+}
+.midnight-container:has(#code) #code::placeholder { letter-spacing: 0; }
+.midnight-container:has(#code) #code + button { min-height: 48px; border-radius: 12px; }
+.midnight-container:has(#code) #code + button:disabled { opacity: .46; }
+.midnight-container:has(#code) > div > .mt-auto > section {
+  padding: 18px 16px;
+  border: 1px solid #a9c5b52b;
+  border-radius: 18px;
+  background: #0a2321b3;
+}
+.midnight-container:has(#code) > div > .mt-auto > section > p:first-child {
+  color: #bda978;
+  font-size: .65rem;
+  letter-spacing: .16em;
+}
+.midnight-container:has(#code) > div > .mt-auto > section > h2 {
+  font-size: 1.28rem;
+}
+.midnight-container:has(#code) > div > .mt-auto > section > p,
+.midnight-container:has(#code) > div > .mt-auto > section > ol {
+  font-size: .83rem;
+  line-height: 1.55;
+}
+.midnight-container:has(#code) > div > .mt-auto > section > ol {
+  gap: .5rem;
+}
+.midnight-container:has(#code) > div > .mt-auto > section button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.midnight-shell {
+  background: radial-gradient(ellipse at 50% -10%, #205b4c58, transparent 34rem),
+              radial-gradient(ellipse at 100% 45%, #215d493b, transparent 28rem),
+              linear-gradient(155deg, #082522, #041b19 48%, #041615 100%);
+}
+.midnight-shell::before { opacity: .18; }
+
+/* Smaller, editorial room header and quieter, more readable card hierarchy. */
+.midnight-room-header {
+  min-height: 162px;
+  padding: .95rem .2rem 1.5rem;
+  margin-bottom: 0;
+  border-bottom: 1px solid #bfd8bf1c;
+}
+.midnight-room-header > div,
+.midnight-room-header > div > h1 { overflow-wrap: anywhere; }
+.midnight-room-header h1 {
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  margin-top: 1rem;
+  line-height: 1.04;
+  max-width: 90%;
+}
+.midnight-room-header h1 + p { margin-top: .7rem; }
+.midnight-room-header::before {
+  top: 2.4rem;
+  right: 2.3rem;
+  width: 3.7rem;
+  height: 3.7rem;
+  background: radial-gradient(circle at 32% 29%, #faf2d7, #dddabf 33%, #a9c9ad 58%, #82999330 72%);
+  box-shadow: 0 0 24px #dadf9c24;
+}
+.midnight-room-header::after { height: 5rem; opacity: .6; }
+.midnight-brand p { font-size: .66rem; }
+.midnight-outline-button { border-color: #becebf50; color: #e6d9f4; }
+.midnight-home { margin-top: 1rem; gap: .8rem; }
+.midnight-card {
+  border: 1px solid #9dc4ac38;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 100% 0%, #31745b25, transparent 60%), linear-gradient(142deg, #103a32, #0a2825);
+  box-shadow: 0 5px 20px #0002, inset 0 1px 0 #e9f2df0b;
+}
+.midnight-card.p-5, .midnight-card.p-6 { padding: 18px; }
+.midnight-card-label { font-size: .67rem; letter-spacing: .13em; color: #e5d5a6; }
+.midnight-code-card, .midnight-question-card {
+  border-color: #cdb88273;
+  background: radial-gradient(ellipse at 100% 100%, #71965b19, transparent 50%), linear-gradient(140deg, #113d35, #092b27);
+}
+.midnight-code-row {
+  margin-top: .8rem;
+  border-radius: 14px;
+  border-color: #a7c7b247;
+  background: #091f1d;
+  box-shadow: none;
+}
+.midnight-code-row p { font-size: clamp(1.65rem, 7vw, 2.45rem); letter-spacing: .16em; }
+.midnight-stat-card {
+  min-height: 8rem;
+  padding: .85rem !important;
+}
+.midnight-stat-card::after { display: none; }
+.midnight-stat-value { font-size: 2.35rem; text-shadow: none; }
+.midnight-checkin-button {
+  min-height: 44px;
+  margin-top: .65rem;
+  border-color: #e5d8f270;
+  background: #bfa7e4;
+  color: #231a32;
+  box-shadow: none;
+  font-weight: 650;
+}
+.midnight-card .font-display.text-3xl { font-size: clamp(1.6rem, 6vw, 2.05rem); line-height: 1.18; }
+.midnight-card .font-display.text-2xl { font-size: 1.45rem; line-height: 1.25; }
+.midnight-answer-input {
+  min-height: 5rem;
+  border-radius: 14px;
+  background: #081f1c;
+}
+.midnight-answer-box { padding: .85rem; background: #0b2421; }
+.midnight-save-button {
+  min-height: 44px;
+  border-radius: 14px !important;
+  border-color: #e0d1ef65 !important;
+  background: linear-gradient(110deg, #d2bce9, #ac92d3) !important;
+  color: #271a38 !important;
+  font-weight: 650;
+  box-shadow: 0 4px 14px #b18cd61c;
+}
+.midnight-save-button:disabled { opacity: .48; }
+.midnight-copy-button {
+  border-color: #e2d2ef76 !important;
+  color: #271b36 !important;
+  background: #cbb3e8 !important;
+  box-shadow: none;
+}
+.midnight-accordion {
+  border-radius: 16px;
+  border-color: #a7c7b139;
+  background: #10332e;
+  box-shadow: none;
+}
+.midnight-accordion > summary { min-height: 3.3rem; padding: .7rem .95rem; }
+.midnight-nav {
+  border-radius: 18px;
+  border-color: #9fbea94d;
+  background: #0a2522f2;
+  padding: 5px;
+}
+.midnight-nav-item { min-height: 48px; color: #bdcfc5; }
+.midnight-nav-item.is-active {
+  border-color: #d7c5eda0;
+  color: #281b3c;
+  background: #c9b0e7;
+  box-shadow: none;
+}
+.midnight-container :is(button,input,textarea,summary):focus-visible {
+  outline: 2px solid #ead8a0;
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .arrival { background: #112723; border-radius: 0; }
+  .arrival header { padding: 24px 7% min(48vw, 195px); }
+  .arrival h1 { font-size: clamp(36px, 10vw, 48px); margin: 12px 0 10px; }
+  .arrival .intro { font-size: 14px; }
+  .entry { padding: 23px 7% 18px; }
+  .entry > h2 { font-size: 29px; }
+  .entry form { margin: 20px 0 15px; }
+  .midnight-container { padding-inline: 18px; }
+  .midnight-room-header { min-height: 156px; }
+  .midnight-nav-item { flex-direction: column; gap: 4px; height: 54px; font-size: .73rem; }
+  .midnight-nav-item svg { width: 18px; height: 18px; }
+}
+@media (min-width: 640px) {
+  .midnight-container:has(#code) { padding-top: min(8vh, 72px); }
+  .midnight-room-header { min-height: 174px; padding-top: 1.4rem; }
+  .midnight-room-header::before { right: 3.5rem; width: 4rem; height: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival, .midnight-container, .midnight-card { scroll-behavior: auto; }
+}
+/* Final pass: keep hero art clear of Leave and avoid an abrupt mobile footer. */
+.midnight-room-header::before { top: 3.25rem; right: 5.8rem; width: 3.25rem; height: 3.25rem; }
+.midnight-checkin-button { padding-inline: .45rem; font-size: .78rem; gap: .3rem; }
+.midnight-checkin-button svg { flex: none; width: 14px; height: 14px; }
+@media (max-width: 520px) { .dusk { background: #112723; } }
+@media (min-width: 640px) {
+  .midnight-room-header::before { top: 3.6rem; right: 6rem; width: 3.65rem; height: 3.65rem; }
+}
+
+/* Emerald Luxe — compact room edition, grounded in the owner's reference.
+   Decorative crops contain no profile, room code, controls or text. */
+.midnight-container:has(.midnight-room-header) {
+  max-width: 570px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+.midnight-room-header {
+  min-height: 110px;
+  padding: 5px 3px 10px;
+  border-bottom: 0;
+  margin: 0 -3px;
+  overflow: hidden;
+  background: linear-gradient(90deg,#05262300,#05262300);
+}
+.midnight-room-header::before {
+  /* Owner-supplied non-text artwork; fade the edges behind editable UI. */
+  inset: 0 -8px 0 auto;
+  width: 72%;
+  height: 100%;
+  border-radius: 0;
+  background: url('/atelier/emerald-moon-landscape.webp') center / cover no-repeat;
+  box-shadow: none;
+  mask-image: linear-gradient(90deg,transparent 0%,#000 31%,#000 94%,transparent 100%);
+  opacity: .92;
+}
+.midnight-room-header::after {
+  inset: 0;
+  height: auto;
+  background: linear-gradient(0deg,#062420 0%,transparent 27%),linear-gradient(90deg,#062420a8 0%,transparent 53%);
+  clip-path: none;
+  opacity: 1;
+}
+.midnight-brand p { font-size: .66rem; letter-spacing: .18em; font-weight: 650; }
+.midnight-room-header h1 {
+  font-size: clamp(1.85rem, 7.7vw, 2.8rem);
+  margin-top: .55rem;
+  line-height: 1.05;
+  max-width: 100%;
+  color: #f7f1e8;
+  text-shadow: 0 2px 12px #001814bb;
+}
+.midnight-room-header h1 + p {
+  margin-top: .42rem;
+  font-size: .82rem;
+  color: #f2eee4;
+}
+.midnight-status-dot { background: #dac383; }
+.midnight-status-dot.is-connected { background: #89d893; }
+.midnight-outline-button {
+  min-height: 42px;
+  font-size: .8rem;
+  padding-inline: .84rem;
+  border-color: #c4dfb785;
+  color: #f5f0e9;
+  background: #04221dc9;
+}
+.midnight-home { margin-top: 0; gap: 9px; }
+.midnight-home .midnight-card {
+  border-radius: 19px;
+  border-color: #84cfa67a;
+  background: radial-gradient(ellipse at 0% 0%,#327b5266,transparent 52%),
+              radial-gradient(ellipse at 95% 100%,#246f454e,transparent 53%),
+              linear-gradient(145deg,#063c31,#05231e);
+  box-shadow: inset 0 1px 1px #e2f2ba19,0 5px 18px #00120e45;
+}
+.midnight-home .midnight-code-card,
+.midnight-home .midnight-question-card {
+  border: 1.5px solid #f1d58b;
+  background:
+    radial-gradient(ellipse at 13% 0%,#8cb85a34,transparent 36%),
+    radial-gradient(ellipse at 85% 111%,#8cb85a37,transparent 30%),
+    linear-gradient(145deg,#073e33,#04251f);
+  box-shadow: inset 0 0 12px #dcb85b21,0 4px 18px #00150f5e;
+}
+.midnight-home .midnight-code-card,
+.midnight-home .midnight-question-card { padding: 12px 13px; }
+.midnight-home .midnight-card-label {
+  color: #f3f0e4;
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .14em;
+}
+.midnight-code-card > div:first-child { gap: .25rem; }
+.midnight-code-card > div:first-child > span { font-size: .69rem; color: #eee9de; text-align: right; }
+.midnight-code-row {
+  margin-top: 7px;
+  padding: 3px 8px 3px 12px;
+  min-height: 47px;
+  border-radius: 999px;
+  border-color: #b3d5a086;
+  background: linear-gradient(110deg,#064637,#04291f);
+  box-shadow: inset 0 1px 8px #00251b50;
+}
+.midnight-code-row p {
+  font-size: clamp(1.65rem, 7.8vw, 2.65rem);
+  color: #f3d581;
+  letter-spacing: .22em;
+  line-height: 1;
+}
+.midnight-copy-button {
+  position: relative;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+  background: linear-gradient(145deg,#ba82df,#7652a5) !important;
+  border: 1px solid #e9c9fca8 !important;
+  box-shadow: inset 0 1px 5px #e4c5f56b,0 3px 10px #08061d40 !important;
+}
+.midnight-copy-button::after { content:""; position:absolute; inset:-3px; }
+.midnight-code-card > p {
+  margin: 7px auto 0;
+  max-width: 84%;
+  color: #e7ece3;
+  font-size: .74rem;
+  line-height: 1.35;
+  text-align: center;
+}
+.midnight-code-card::before,
+.midnight-code-card::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 29px;
+  height: 32px;
+  left: 5px;
+  right: auto;
+  background: url('/atelier/gold-laurel.webp') center / contain no-repeat;
+  border-radius: 0;
+  filter: none;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse,#000 44%,transparent 76%);
+  pointer-events: none;
+  opacity: .88;
+}
+.midnight-code-card::after { left: auto; right: 5px; transform: scaleX(-1); }
+.midnight-home > section.grid { gap: 9px; }
+.midnight-home .midnight-stat-card {
+  min-height: 103px;
+  padding: 10px 12px !important;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 10% 5%,#4d90554d,transparent 55%),
+              radial-gradient(ellipse at 80% 115%,#9c994143,transparent 38%),
+              linear-gradient(150deg,#084535,#052a21);
+}
+.midnight-stat-card .midnight-card-label { gap: 6px; }
+.midnight-stat-card .midnight-stat-value {
+  font-size: 2rem;
+  margin-top: 4px;
+  line-height: 1;
+  color: #f1d181;
+}
+.midnight-stat-card > p:nth-child(2):not(.midnight-stat-value) {
+  margin-top: 5px;
+  font-size: 1.38rem;
+  line-height: 1;
+}
+.midnight-stat-card > p:nth-child(3) {
+  font-size: .72rem;
+  line-height: 1.2;
+  color: #e1e9dc;
+  margin-top: 3px;
+}
+.midnight-checkin-button {
+  min-height: 40px;
+  margin-top: 7px;
+  padding-inline: .65rem;
+  border-radius: 999px;
+  font-size: .77rem;
+  color: #fff;
+  border: 1px solid #e3c3ffb5;
+  background: linear-gradient(135deg,#c08de1,#7852a5);
+  box-shadow: inset 0 1px 6px #e3caff64,0 2px 8px #0003;
+}
+.midnight-checkin-button svg { width: 14px; height: 14px; }
+.midnight-home .midnight-question-mark {
+  height: 27px;width: 27px;
+  color:#f1efe3;border-color:#91c58b8c;
+}
+.midnight-home .midnight-question-card > p {
+  margin-top: 8px;
+  font-size: clamp(1.24rem,5.3vw,1.75rem);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  color: #f5f0e7;
+}
+.midnight-home .midnight-question-card form { margin-top: 10px; }
+.midnight-home .midnight-question-card form > :not(:last-child) { margin-bottom: 8px; }
+.midnight-home .midnight-answer-input {
+  min-height: 48px;
+  height: 56px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border-color: #96c395b0;
+  background: #021f19;
+  color: #f8f4e8;
+  resize: vertical;
+}
+.midnight-home .midnight-answer-input::placeholder { color: #b2c5b9; }
+.midnight-save-button {
+  border-radius: 999px !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-color: #efccffb0 !important;
+  background: linear-gradient(165deg,#bf8ee2 0%,#9a70cb 48%,#7653a7 100%) !important;
+  box-shadow: inset 0 0 7px #edc8ff58,0 3px 10px #001b1550 !important;
+}
+.midnight-save-button:disabled { opacity: .55; }
+.midnight-home .midnight-save-button { min-height: 44px; height: 44px; }
+.midnight-home .midnight-accordion {
+  border-radius: 14px;
+  border-color: #83c69d70;
+  background: linear-gradient(135deg,#105141,#042c24);
+}
+.midnight-home .midnight-accordion > summary {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: .84rem;
+}
+.midnight-home .midnight-accordion > summary svg:first-child { color:#f1d677; }
+.midnight-nav {
+  margin-top: 10px;
+  padding: 4px;
+  border: 1px solid #a9ce9c9c;
+  border-radius: 999px;
+  background: linear-gradient(135deg,#105443ee,#032a21f2);
+  box-shadow: 0 4px 15px #00130f6b,inset 0 1px 0 #f3e0a224;
+}
+.midnight-nav-item,
+.midnight-nav-item.is-active {
+  min-height: 44px;
+  height: 44px;
+  flex-direction: row;
+  gap: 4px;
+  border-radius: 999px;
+  color: #edf3e9;
+  font-size: .75rem;
+}
+.midnight-nav-item svg { width: 16px; height: 16px; flex: none; }
+.midnight-nav-item.is-active {
+  background: linear-gradient(140deg,#bf8ce4,#7753a8);
+  border-color: #f1d5ffc2;
+  box-shadow: inset 0 1px 5px #edcbff67,0 2px 14px #0b121a55;
+  color:#fff;
+}
+@media(min-width: 640px) {
+  .midnight-room-header { min-height: 128px; }
+  .midnight-room-header::before { width: 65%; }
+  .midnight-home .midnight-code-card,.midnight-home .midnight-question-card { padding: 16px 18px; }
+}
+@media(max-width: 360px) {
+  .midnight-container:has(.midnight-room-header) { padding-inline: 12px; }
+  .midnight-nav-item { gap: 3px; font-size: .71rem; }
+  .midnight-nav-item svg { width: 14px;height: 14px; }
+  .midnight-code-row p { letter-spacing:.17em; }
+  .midnight-code-card > div:first-child > span {font-size:.62rem;}
+}
+
+/* The accompanying welcome reference shares the same gold and jade palette.
+   Its unlettered lake artwork is separate from all editable controls. */
+.dusk {
+  background: radial-gradient(ellipse at 45% 5%,#0a4134 0%,transparent 62%),#05231e;
+}
+.arrival {
+  background: #052a22;
+  border-color: #dabe7959;
+}
+.arrival header {
+  background: radial-gradient(ellipse at 70% 80%,#0f4e39,transparent 66%),#052b24;
+}
+.arrival header > .lake { display: none; }
+.arrival header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 45%;
+  background: url('/atelier/emerald-lake.webp') center bottom / cover no-repeat;
+  mask-image: linear-gradient(0deg,#000 86%,transparent 100%);
+}
+.arrival .duet i { border-color: #f0ce81; }
+.arrival .duet i+i { border-color: #f0ce81; }
+.arrival .eyebrow { color:#f5e8cc; letter-spacing:.18em; }
+.arrival h1 { color:#f9edcf; text-shadow:0 2px 9px #001d17; }
+.arrival .intro { color:#f3efe4; }
+.arrival .entry {
+  position: relative;
+  border: 1.5px solid #e8c781;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 0% 5%,#42764028,transparent 36%),#052a22;
+  box-shadow: inset 0 0 16px #dec27c16,0 8px 30px #001e17a0;
+  margin: 22px;
+  padding: 28px 24px;
+}
+.arrival .entry:before,.arrival .entry:after {
+  position: absolute;
+  content: "";
+  top: 15px;
+  width: 25px;
+  height: 29px;
+  left: 10px;
+  background: url('/atelier/gold-laurel.webp') center / contain no-repeat;
+  opacity:.85;
+  mask-image:radial-gradient(ellipse,#000 48%,transparent 81%);
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+.arrival .entry:after { left:auto;right:10px;transform:scaleX(-1); }
+.entry > h2 {
+  color: #f7eed8;
+  font-size: clamp(1.55rem,5.4vw,2.15rem);
+  text-align: center;
+  letter-spacing: -.025em;
+}
+.entry .hint { text-align:center;color:#e8e9df;margin-top: 5px; }
+.entry label { color:#f9f0e2;font-weight:650;margin-bottom:7px; }
+.entry .nickname {
+  border-radius: 15px;
+  border: 1.2px solid #e2c481;
+  background: #03231d;
+  color: #f3e3c0;
+}
+.entry .nickname input { height:48px; }
+.entry form button {
+  border:1px solid #e6c4fc;
+  border-radius:999px;
+  min-height:48px;height:48px;
+  color:#fff;
+  background: linear-gradient(165deg,#be8de1,#8b60b9 61%,#7951a7);
+  box-shadow:inset 0 1px 7px #edcaff66,0 3px 16px #af8dd523;
+}
+.entry form button:disabled {
+  opacity:.65;
+  color:#fff;
+  border-color:#dbc4eb8f;
+  background:linear-gradient(165deg,#a087bb,#72588e);
+}
+.entry details {
+  border:1px solid #8bae7e60;
+  background:linear-gradient(140deg,#104c3a7a,#04281f80);
+  border-radius:14px;
+  padding:0 12px;
+  margin-top:8px;
+}
+.entry summary {
+  min-height:44px;
+  font-size:.85rem;
+  font-weight:600;
+  color:#f3eee3;
+}
+.entry summary svg { color:#ead3a1; }
+.entry details[open] { padding-bottom:8px; }
+.entry details .steps { padding-bottom:10px; }
+.entry details section { padding-inline:0; }
+@media(max-width:800px) {
+  .dusk { background: #05251f; }
+  .arrival { border:0; }
+  .arrival header { padding: 21px 6.5% max(110px, 30vw); }
+  .arrival header::after { height: min(45%, 145px); background-size:cover; }
+  .arrival h1 { font-size: clamp(2.1rem,10vw,3rem); margin-top: 11px; margin-bottom:9px; }
+  .arrival .intro { max-width: 42ch; font-size:.9rem; line-height:1.4; }
+  .arrival .entry {
+    margin: 0 5.4% 24px;
+    padding: 15px 12px 13px;
+    border-radius:22px;
+  }
+  .arrival .entry > h2 { padding-inline:13px;font-size:clamp(1.45rem,6.5vw,1.9rem); }
+  .entry .hint { font-size:.82rem;line-height:1.25; }
+  .entry form { margin: 17px 0 14px; }
+  .entry form button { margin-top:11px; }
+}
+@media (max-width: 360px) {
+  .arrival .entry:before,.arrival .entry:after { width:19px;height:23px;top:17px; }
+  .entry .hint { font-size:.78rem; }
+}
+/* Reference QA: blend the decorative edges, keep the moon clear of Leave,
+   and tighten card rhythm without reducing 44px navigation/accordion targets. */
+.midnight-room-header::before {
+  right: 17px;
+  width: 74%;
+  mask-image: linear-gradient(90deg,transparent 0%,#000 30%,#000 84%,transparent 100%),
+              linear-gradient(180deg,#000 83%,transparent 100%);
+  mask-composite: intersect;
+}
+.midnight-room-header::after {
+  background: linear-gradient(0deg,#06242092,transparent 36%);
+  mask-image: linear-gradient(90deg,transparent,#000 28%,#000 90%,transparent);
+}
+.midnight-home { gap: 7px; }
+.midnight-home .midnight-code-card,.midnight-home .midnight-question-card { padding: 10px 12px; }
+.midnight-code-row { margin-top: 5px; min-height: 45px; }
+.midnight-code-card > p { margin-top: 5px; font-size: .73rem; line-height: 1.3; }
+.midnight-home .midnight-question-card > p.font-display {
+  margin-top: 6px;
+  font-size: clamp(1.22rem,5.2vw,1.7rem);
+  line-height: 1.18;
+}
+.midnight-home .midnight-question-card form { margin-top: 8px; }
+.midnight-home .midnight-answer-input { height: 49px; min-height: 49px; padding: 9px 11px; }
+.midnight-home .midnight-question-card form > :not(:last-child) { margin-bottom: 6px; }
+@media(max-width: 800px) { .arrival { background: transparent; } }
